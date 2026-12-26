@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Perinba Athiban, anomaly detection</title>
-<meta name="description" content="Perinba Athiban works on anomaly detection for telemetry, trades and transactions. Interned at ISRO and TangoEye. Four IEEE papers, five patents. Open to research and engineering roles from January 2027.">
+<title>Perinba Athiban, AI engineer</title>
+<meta name="description" content="Perinba Athiban is an AI engineer working on LLM agents, retrieval, voice, evaluation and anomaly detection. Interned at ISRO and TangoEye. Open to AI engineer roles from January 2027.">
 <link rel="canonical" href="https://perinbabuilds.github.io/Portfolio/">
 <meta property="og:type" content="profile">
 <meta property="og:title" content="Perinba Athiban">
-<meta property="og:description" content="Anomaly detection for telemetry, trades and transactions.">
+<meta property="og:description" content="AI engineer. I build AI systems, and the checks that catch them when they go wrong.">
 <meta property="og:url" content="https://perinbabuilds.github.io/Portfolio/">
 <meta property="og:image" content="https://perinbabuilds.github.io/Portfolio/assets/share.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -17,7 +17,7 @@
 <link rel="preload" href="assets/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":"Perinba Athiban","email":"mailto:perinbaathiban@gmail.com","jobTitle":"Machine learning engineer, anomaly detection","address":{"@type":"PostalAddress","addressLocality":"Chennai","addressCountry":"IN"},"affiliation":{"@type":"CollegeOrUniversity","name":"Vellore Institute of Technology, Chennai"},"knowsAbout":["Anomaly detection","LLM evaluation","Retrieval","Computer vision","Data engineering"],"sameAs":["https://github.com/PerinbaBuilds","https://www.linkedin.com/in/perinba-athiban","https://scholar.google.com/citations?user=zQdSRO0AAAAJ"]}
+{"@context":"https://schema.org","@type":"Person","name":"Perinba Athiban","email":"mailto:perinbaathiban@gmail.com","jobTitle":"AI engineer","address":{"@type":"PostalAddress","addressLocality":"Chennai","addressCountry":"IN"},"affiliation":{"@type":"CollegeOrUniversity","name":"Vellore Institute of Technology, Chennai"},"knowsAbout":["LLM agents","Retrieval-augmented generation","LLM evaluation","Voice agents","Anomaly detection"],"sameAs":["https://github.com/PerinbaBuilds","https://www.linkedin.com/in/perinba-athiban","https://scholar.google.com/citations?user=zQdSRO0AAAAJ"]}
 </script>
 </head>
 <body>
@@ -28,12 +28,14 @@
     <a class="me" href="#main">Perinba Athiban</a>
     <nav aria-label="Sections">
       <a href="#work">Work</a>
+      <a href="#next">What’s next</a>
       <a href="#papers">Papers</a>
       <a href="#experience">Experience</a>
       <a href="#contact">Contact</a>
     </nav>
     <a class="btn" href="assets/Perinba-Athiban-Resume.pdf">Résumé</a>
   </div>
+  <div id="page-trace" aria-hidden="true"></div>
 </header>
 
 <main id="main">
@@ -41,24 +43,19 @@
 <section class="hello wrap" aria-label="Introduction">
   <div>
     <h1>Perinba Athiban</h1>
-    <p class="niche">Anomaly detection for telemetry, trades and transactions.</p>
-    <p class="bio">I am a final-year AI and robotics student at VIT Chennai. In the summer of 2025 I interned at ISRO’s launch centre in Sriharikota, where I built a tool that checks launch-vehicle telemetry against its nominal curve. I have worked on the same problem in other data since: catching the few readings that are wrong, and showing why.</p>
-    <dl class="facts">
-      <div><dt>Looking for</dt><dd>Research and engineering roles, full-time from January 2027</dd></div>
-      <div><dt>Published</dt><dd><a href="#papers">4 IEEE papers and 5 patents</a></dd></div>
-      <div><dt>Based in</dt><dd>Chennai. Open to remote work and to relocating</dd></div>
-    </dl>
+    <p class="niche">AI engineer. I build AI systems, and the checks that catch them when they go wrong.</p>
+    <p class="bio">LLM agents, retrieval, voice and real-time detection, taken from model to working product. I have interned at ISRO and TangoEye, published four IEEE papers and won Société Générale’s 2026 campus hackathon. I am finishing a B.Tech in AI and Robotics at VIT Chennai.</p>
+    <p class="open"><strong>Open to AI engineer roles</strong>, full-time from January 2027. Remote, in India, or relocating.</p>
     <div class="actions">
-      <a class="btn main" href="assets/Perinba-Athiban-Resume.pdf">Résumé</a>
-      <a class="btn" href="mailto:perinbaathiban@gmail.com">Email</a>
+      <a class="btn main" href="mailto:perinbaathiban@gmail.com?subject=AI%20engineer%20role">Email me about a role</a>
+      <a class="btn" href="assets/Perinba-Athiban-Resume.pdf">Résumé</a>
       <a class="btn" href="https://github.com/PerinbaBuilds">GitHub</a>
-      <a class="btn" href="https://scholar.google.com/citations?user=zQdSRO0AAAAJ&amp;hl=en">Scholar</a>
     </div>
   </div>
   <figure class="portrait" id="portrait">
     <div>
       <img src="assets/perinba-athiban.jpg" width="840" height="882" alt="Perinba Athiban, smiling, in glasses and a checked shirt">
-      <img class="sig" src="assets/perinba-athiban-signal.webp" width="840" height="882" alt="" loading="lazy">
+      <img class="sig" src="assets/perinba-athiban-signal.webp" width="840" height="882" alt="">
     </div>
     <button type="button" id="flip">Show me as a signal</button>
   </figure>
@@ -68,10 +65,15 @@
   <div class="wrap">
     <div class="sheet-head">
       <div>
-        <h2 id="det">The detectors from my ISRO project, live</h2>
-        <p>Drag the blue line or add a fault, and the strips underneath show which of the three methods notices. The signal is synthetic.</p>
+        <h2 id="det">Something goes wrong in this run. Can you spot it?</h2>
+        <p id="det-sub">Click the line where you think the fault is. Then see whether my three detectors agree. The signal is synthetic.</p>
       </div>
-      <div class="tools">
+      <div class="tools" id="quiz">
+        <button type="button" id="next-run" class="go">Next run</button>
+        <button type="button" id="reveal">Show me the fault</button>
+        <button type="button" id="skip">Skip to the detector</button>
+      </div>
+      <div class="tools" id="free" hidden>
         <button type="button" data-fault="spike">Add a spike</button>
         <button type="button" data-fault="drift">Add a slow drift</button>
         <button type="button" data-fault="stuck">Freeze the sensor</button>
@@ -84,10 +86,10 @@
   </div>
 </section>
 
-<section class="finding wrap" aria-labelledby="fnd">
+<section class="finding wrap" aria-labelledby="fnd" data-peak>
   <div>
-    <h2 id="fnd">Why it takes two votes</h2>
-    <p>No single method is enough. I added each fault to 500 simulated runs and timed how long each detector took to notice.</p>
+    <h2 id="fnd">Why one model is not enough</h2>
+    <p>These are the three methods I used on launch telemetry at ISRO. I added each fault to 500 simulated runs and timed how long each one took to notice.</p>
     <p>Isolation Forest misses a frozen sensor every time. It only learns splits inside the range it was trained on, so a smooth fault far outside that range scores no worse than the edge of normal. One-Class SVM is quickest, but it also raises the most false flags. So the page marks an event only when two methods agree.</p>
     <p><a href="https://github.com/PerinbaBuilds/Portfolio/blob/main/experiments/fault-delay.js">Run the experiment yourself</a></p>
   </div>
@@ -103,61 +105,118 @@
   </table>
 </section>
 
-<section class="sec wrap" id="work">
-  <h2>The same problem in four kinds of data</h2>
+<section class="sec wrap" id="work" data-peak>
+  <h2>AI systems I have built</h2>
+  <p class="lede">That lesson runs through all of them. A model will be wrong at some point, so each system has something in place for when it is.</p>
+
+  <article class="case flip">
+    <img src="assets/work-transactions.webp" width="865" height="570" loading="lazy" alt="AnomalEye explaining a flagged customer: eight cash transactions between 9,000 and 10,000 dollars within 30 days.">
+    <div class="case-text">
+      <h3>An agent that investigates money laundering</h3>
+      <p class="soft">AnomalEye. LLM tool calling, FastAPI, React</p>
+      <p>You ask a question in plain English. The language model plans the investigation by calling a function, and may only choose which tools to run. The tools do the detecting and the arithmetic, so every flag can be traced and repeated.</p>
+      <p>On synthetic data it found 41 of 45 planted launderers, with 12 false positives. If the model is down, a rule-based planner takes over.</p>
+      <p><a href="https://anomaleye.onrender.com">Demo</a> <a href="https://github.com/PerinbaBuilds/AnomalEye">Code</a></p>
+    </div>
+  </article>
+
+  <div class="pair">
+    <article>
+<pre><code>def route_after_grading(state):
+    if state.get("has_relevant_docs"):
+        return "generate"
+    if state.get("rewrite_attempts", 0) &lt; MAX_REWRITE_ATTEMPTS:
+        return "analyze_query"
+    return "generate"</code></pre>
+      <h3>Retrieval that checks its own results</h3>
+      <p class="soft">Semantic RAG Search. LangGraph, ChromaDB, RAGAS</p>
+      <p>Answers questions from 18,000 Usenet posts, with sources. A model grades each post it retrieves. If none are relevant, it rewrites the question and searches again before answering.</p>
+      <p>A semantic cache reuses answers to near-identical questions, searching 2 of 15 clusters to find them.</p>
+      <p><a href="https://perinbabuilds-newsgroups-search.hf.space">Demo</a> <a href="https://github.com/PerinbaBuilds/Semantic-RAG-Search">Code</a></p>
+    </article>
+    <article>
+<pre><code>brain = llm.FallbackAdapter(
+    [
+        openai.LLM(model="gpt-4.1-mini"),
+        openai.LLM(model="gpt-4o-mini"),
+    ],
+    attempt_timeout=4.0,
+)</code></pre>
+      <h3>A voice agent that answers the phone</h3>
+      <p class="soft">LeadSure, first version. LiveKit, Deepgram, Cartesia</p>
+      <p>Takes calls in English, Hindi and Tamil, checks the calendar, books appointments and hands over to a person when needed. It answers only from the business’s own facts.</p>
+      <p>Speech recognition and the voice each have a backup provider, and the language model has a backup model, so one slow or failed step should not end the call.</p>
+      <p><a href="https://github.com/PerinbaBuilds/LeadSure.ai">Code</a></p>
+    </article>
+  </div>
 
   <article class="case">
     <div class="case-text">
-      <h3>Launch telemetry</h3>
-      <p class="soft">ISRO, Satish Dhawan Space Centre, 2025</p>
-      <p>An engineer picks a flight and a parameter and sees the measured curve against its nominal, upper and lower bounds. Bounds are interpolated to the telemetry timestamps, and every crossing is listed with its time and value. A second screen runs the three detectors and grades each anomaly as warning, high or critical.</p>
-      <p>The original code and mission data are confidential. This is my public rebuild, on sample data.</p>
-      <p><a href="https://github.com/PerinbaBuilds/Curve-Analysis-and-Anomaly-Detection">Code</a></p>
+      <h3>Tests for language models</h3>
+      <p class="soft">EvalPipe. FastAPI, Docker, CI</p>
+      <p>When a prompt or model changes, did it get better or was it luck? EvalPipe tests the difference and lists the exact answers that broke. Here a 15-point drop over 40 questions is not enough evidence (p&nbsp;=&nbsp;0.17).</p>
+      <p>It can fail a build when quality drops. I wrote the statistics without SciPy, then checked each function against it to 1e-8.</p>
+      <p><a href="https://evalpipe.onrender.com">Demo</a> <a href="https://github.com/PerinbaBuilds/AI-Evaluation-Pipeline">Code</a></p>
     </div>
-    <img src="assets/work-telemetry.webp" width="1360" height="760" loading="lazy" alt="Desktop tool plotting a sample chamber pressure curve with nominal, upper and lower bounds. Five readings above the upper bound and seventeen below the lower bound are marked and listed in a table.">
+    <img src="assets/work-models.webp" width="1690" height="529" loading="lazy" alt="EvalPipe comparison: 67.5 percent against 52.5 percent over 40 items, reported as no significant difference, p equals 0.1709.">
   </article>
 
   <div class="pair">
     <article>
       <img src="assets/work-trades.webp" width="734" height="560" loading="lazy" alt="TradeWatch live feed. Each alert states its reason, such as: quantity 11604 is 30.8 times the median size.">
-      <h3>Live trades</h3>
-      <p class="soft">TradeWatch, 2026</p>
-      <p>Seven detectors score every trade against a rolling window for its symbol, and each alert says what tripped it. On 15,000 simulated trades they caught 248 of 258 planted episodes, with 120 false alarms.</p>
+      <h3>Machine learning on live trades</h3>
+      <p class="soft">TradeWatch. Kafka, Spark, scikit-learn</p>
+      <p>Seven detectors score each trade as it arrives, and every alert says what tripped it. On 15,000 simulated trades they caught 248 of 258 planted episodes, with 120 false alarms.</p>
       <p>The rules alone take about 0.3 ms per trade at the 99th percentile. Adding Isolation Forest pushes that to about 10 ms, so it can be switched off.</p>
       <p><a href="https://github.com/PerinbaBuilds/TradeWatch">Code</a></p>
     </article>
     <article>
-      <img src="assets/work-transactions.webp" width="865" height="570" loading="lazy" alt="AnomalEye explaining a flagged customer: eight cash transactions between 9,000 and 10,000 dollars within 30 days.">
-      <h3>Bank transactions</h3>
-      <p class="soft">AnomalEye, 2026</p>
-      <p>You ask in plain English. A language model chooses which checks to run, but rules and Isolation Forest do the detecting, so the same data always gives the same flags.</p>
-      <p>On synthetic data it found 41 of 45 planted launderers, with 12 false positives. Layering, where money hops between accounts, was the hardest: 16 of 20.</p>
-      <p><a href="https://anomaleye.onrender.com">Demo</a> <a href="https://github.com/PerinbaBuilds/AnomalEye">Code</a></p>
+      <img src="assets/work-telemetry.webp" width="1360" height="760" loading="lazy" alt="Desktop tool plotting a sample chamber pressure curve with its nominal, upper and lower bounds, and marking the readings that cross them.">
+      <h3>Launch telemetry at ISRO</h3>
+      <p class="soft">Where this started. Python, scikit-learn, SQLite</p>
+      <p>A desktop tool that compares a flight’s telemetry with its nominal curve and limits, lists every crossing, and runs the three detectors from the top of this page.</p>
+      <p>The original code and mission data are confidential. This is my public rebuild, on sample data.</p>
+      <p><a href="https://github.com/PerinbaBuilds/Curve-Analysis-and-Anomaly-Detection">Code</a></p>
     </article>
-  </div>
-
-  <article class="case flip">
-    <img src="assets/work-models.webp" width="1690" height="529" loading="lazy" alt="EvalPipe comparison: 67.5 percent against 52.5 percent over 40 items, reported as no significant difference, p equals 0.1709.">
-    <div class="case-text">
-      <h3>Language model scores</h3>
-      <p class="soft">EvalPipe, 2026</p>
-      <p>When a model’s score moves, is that a real change or noise? EvalPipe tests it and lists the exact questions that flipped. Here a 15-point drop over 40 questions is not enough evidence (p&nbsp;=&nbsp;0.17).</p>
-      <p>I wrote the statistics without SciPy, then checked each function against it to 1e-8.</p>
-      <p><a href="https://evalpipe.onrender.com">Demo</a> <a href="https://github.com/PerinbaBuilds/AI-Evaluation-Pipeline">Code</a></p>
-    </div>
-  </article>
-
-  <div class="next">
-    <h3>What I want to work on next</h3>
-    <ul>
-      <li>Setting thresholds when nobody has labelled the faults. In the ISRO tool the engineer still types the number in.</li>
-      <li>Combining detectors that fail in different ways, with something better than a two-out-of-three vote.</li>
-      <li>Detecting spoofing from order-book events. TradeWatch only sees completed trades, so it has to infer intent.</li>
-    </ul>
   </div>
 </section>
 
-<section class="sec wrap" id="papers">
+<section class="ahead" id="next" data-peak>
+  <div class="wrap">
+    <h2>What I want to work on next</h2>
+    <p class="lede">I want to join a team putting AI in front of real users, where a wrong answer costs something. These are the problems I would pick first.</p>
+    <div class="problems">
+      <article>
+        <h3>Agents people can audit</h3>
+        <p>An agent should show what it decided, which tools it ran and why, and stop for a person when it is unsure. AnomalEye keeps the model to planning. Next I want to add approvals, access control and full traces.</p>
+      </article>
+      <article>
+        <h3>Evaluation in every release</h3>
+        <p>A prompt change deserves the same tests as a code change. EvalPipe can already block a build. Next I want to know how far a model can be trusted to grade another model.</p>
+      </article>
+      <article>
+        <h3>Retrieval that admits it does not know</h3>
+        <p>My pipeline searches again when results are weak and says so when it finds nothing. But it grades posts one model call at a time. Next I want a small re-ranker that does the job faster and for less.</p>
+      </article>
+      <article>
+        <h3>Watching models after launch</h3>
+        <p>Models fail like sensors do: a spike, a slow drift, or an answer that never changes. I want to use what I learned on telemetry to catch those failures in live AI systems.</p>
+      </article>
+    </div>
+    <div class="hire">
+      <div>
+        <h3>Open to work</h3>
+        <p>AI engineer, LLM or agent engineer, machine learning engineer, and applied research roles. Full-time from January 2027, or an internship that leads to one. Remote, in India, or relocating.</p>
+      </div>
+      <div class="actions">
+        <a class="btn main" href="mailto:perinbaathiban@gmail.com?subject=AI%20engineer%20role">Email me about a role</a>
+        <a class="btn" href="assets/Perinba-Athiban-Resume.pdf">Résumé</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec wrap" id="papers" data-peak>
   <h2>Papers and patents</h2>
   <ol class="papers">
     <li><h3>Non-Invasive Breath Analysis for Lung Cancer Screening Using CNN</h3><span>IEEE ROMA 2025</span><span class="soft">92.8% accuracy</span></li>
@@ -192,7 +251,7 @@
   </div>
 </section>
 
-<section class="sec wrap" id="experience">
+<section class="sec wrap" id="experience" data-peak>
   <h2>Experience</h2>
 
   <article class="post">
@@ -216,7 +275,7 @@
       <p class="soft">June to July 2025, Sriharikota</p>
     </div>
     <ul>
-      <li>Built the telemetry tool described above in Python, with a SQLite store and a Tkinter and Matplotlib interface.</li>
+      <li>Built the telemetry tool shown above in Python, with a SQLite store and a Tkinter and Matplotlib interface.</li>
       <li>Added Z-score, Isolation Forest and One-Class SVM detection, with severity grading and CSV export for post-flight review.</li>
     </ul>
   </article>
@@ -236,8 +295,7 @@
   <article class="post">
     <h3>Also built</h3>
     <ul>
-      <li>Semantic RAG Search answers questions from 18,000 old Usenet posts. <a href="https://perinbabuilds-newsgroups-search.hf.space">Demo</a> <a href="https://github.com/PerinbaBuilds/Semantic-RAG-Search">Code</a></li>
-      <li>TaskPilot schedules cloud jobs by carbon, cost and latency, using Q-learning. <a href="https://taskpilot-krt8.onrender.com">Demo</a> <a href="https://github.com/PerinbaBuilds/TaskPilot">Code</a></li>
+      <li>TaskPilot uses reinforcement learning to schedule cloud jobs by carbon, cost and latency. <a href="https://taskpilot-krt8.onrender.com">Demo</a> <a href="https://github.com/PerinbaBuilds/TaskPilot">Code</a></li>
       <li>LifeLane turns simulated traffic lights green ahead of an ambulance. <a href="https://perinbabuilds.github.io/Smart-Traffic-System/">Demo</a> <a href="https://github.com/PerinbaBuilds/Smart-Traffic-System">Code</a></li>
       <li>BloodBank Finder alerts compatible donors near a hospital. <a href="https://blood-bank-finder.vercel.app/">Demo</a> <a href="https://github.com/PerinbaBuilds/BloodBank-Finder">Code</a></li>
     </ul>
@@ -246,8 +304,9 @@
   <article class="post">
     <h3>Tools</h3>
     <dl class="skills">
-      <div><dt>Machine learning</dt><dd>scikit-learn, PyTorch, TensorFlow, YOLOv8, sentence-transformers, LangGraph</dd></div>
-      <div><dt>Data</dt><dd>Kafka, Spark, OpenSearch, PostgreSQL, MySQL, MongoDB, SQLite</dd></div>
+      <div><dt>LLMs and agents</dt><dd>LangGraph, tool calling, RAG, RAGAS, ChromaDB, LiveKit, Hugging Face</dd></div>
+      <div><dt>Machine learning</dt><dd>PyTorch, TensorFlow, scikit-learn, YOLOv8, sentence-transformers</dd></div>
+      <div><dt>Back end and data</dt><dd>FastAPI, Node.js, Kafka, Spark, OpenSearch, PostgreSQL, MySQL, MongoDB, SQLite</dd></div>
       <div><dt>Cloud</dt><dd>AWS (Lambda, Glue, SQS, S3, EC2, IAM, CloudWatch), Docker, GitHub Actions</dd></div>
       <div><dt>Languages</dt><dd>Python, SQL, JavaScript, Java, C++, C</dd></div>
     </dl>
@@ -256,10 +315,10 @@
 
 </main>
 
-<footer class="foot" id="contact">
+<footer class="foot" id="contact" data-peak>
   <div class="wrap">
     <h2>Contact</h2>
-    <p>If you work on detection problems, or are hiring for research or engineering, I would like to hear from you.</p>
+    <p>If you are hiring an AI engineer, or have a system that needs to be right, I would like to hear from you.</p>
     <p class="mail"><a href="mailto:perinbaathiban@gmail.com">perinbaathiban@gmail.com</a></p>
     <div class="links">
       <a href="https://www.linkedin.com/in/perinba-athiban">LinkedIn</a>
@@ -278,5 +337,6 @@
 })();
 </script>
 <script src="assets/recorder.js" defer></script>
+<script src="assets/page-trace.js" defer></script>
 </body>
 </html>
