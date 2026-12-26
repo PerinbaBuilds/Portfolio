@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Perinba Athiban, machine learning engineer and researcher</title>
-<meta name="description" content="Perinba Athiban works on anomaly detection, LLM evaluation and data systems. Previously at ISRO and TangoEye. Four IEEE papers, five patents. Open to research and engineering roles from January 2027.">
+<title>Perinba Athiban, anomaly detection</title>
+<meta name="description" content="Perinba Athiban works on anomaly detection for telemetry, trades and transactions. Interned at ISRO and TangoEye. Four IEEE papers, five patents. Open to research and engineering roles from January 2027.">
 <link rel="canonical" href="https://perinbabuilds.github.io/Portfolio/">
 <meta property="og:type" content="profile">
 <meta property="og:title" content="Perinba Athiban">
-<meta property="og:description" content="I build systems that notice when something is wrong, and can say how sure they are.">
+<meta property="og:description" content="Anomaly detection for telemetry, trades and transactions.">
 <meta property="og:url" content="https://perinbabuilds.github.io/Portfolio/">
 <meta property="og:image" content="https://perinbabuilds.github.io/Portfolio/assets/share.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -17,7 +17,7 @@
 <link rel="preload" href="assets/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":"Perinba Athiban","email":"mailto:perinbaathiban@gmail.com","jobTitle":"Machine learning engineer and researcher","address":{"@type":"PostalAddress","addressLocality":"Chennai","addressCountry":"IN"},"affiliation":{"@type":"CollegeOrUniversity","name":"Vellore Institute of Technology, Chennai"},"knowsAbout":["Anomaly detection","LLM evaluation","Retrieval","Computer vision","Data engineering"],"sameAs":["https://github.com/PerinbaBuilds","https://www.linkedin.com/in/perinba-athiban","https://scholar.google.com/citations?user=zQdSRO0AAAAJ"]}
+{"@context":"https://schema.org","@type":"Person","name":"Perinba Athiban","email":"mailto:perinbaathiban@gmail.com","jobTitle":"Machine learning engineer, anomaly detection","address":{"@type":"PostalAddress","addressLocality":"Chennai","addressCountry":"IN"},"affiliation":{"@type":"CollegeOrUniversity","name":"Vellore Institute of Technology, Chennai"},"knowsAbout":["Anomaly detection","LLM evaluation","Retrieval","Computer vision","Data engineering"],"sameAs":["https://github.com/PerinbaBuilds","https://www.linkedin.com/in/perinba-athiban","https://scholar.google.com/citations?user=zQdSRO0AAAAJ"]}
 </script>
 </head>
 <body>
@@ -27,8 +27,8 @@
   <div class="wrap">
     <a class="me" href="#main">Perinba Athiban</a>
     <nav aria-label="Sections">
-      <a href="#research">Research</a>
-      <a href="#work">Projects</a>
+      <a href="#work">Work</a>
+      <a href="#papers">Papers</a>
       <a href="#experience">Experience</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -38,29 +38,39 @@
 
 <main id="main">
 
-<section class="intro wrap" aria-label="Introduction">
-  <h1>Perinba Athiban</h1>
-  <div class="cols">
-    <div>
-      <p class="claim">I build systems that notice when something is wrong, and can say how sure they are. So far: launch-vehicle telemetry at ISRO, production data at TangoEye, and tools that test whether a language model really improved.</p>
-      <div class="actions">
-        <a class="btn main" href="assets/Perinba-Athiban-Resume.pdf">Read my résumé</a>
-        <a class="btn" href="mailto:perinbaathiban@gmail.com">Email me</a>
-      </div>
-    </div>
+<section class="hello wrap" aria-label="Introduction">
+  <div>
+    <h1>Perinba Athiban</h1>
+    <p class="niche">Anomaly detection for telemetry, trades and transactions.</p>
+    <p class="bio">I am a final-year AI and robotics student at VIT Chennai. In the summer of 2025 I interned at ISRO’s launch centre in Sriharikota, where I built a tool that checks launch-vehicle telemetry against its nominal curve. I have worked on the same problem in other data since: catching the few readings that are wrong, and showing why.</p>
     <dl class="facts">
       <div><dt>Looking for</dt><dd>Research and engineering roles, full-time from January 2027</dd></div>
-      <div><dt>Published</dt><dd>4 IEEE conference papers, 5 patents (1 granted)</dd></div>
-      <div><dt>Studying</dt><dd>B.Tech in AI and Robotics, VIT Chennai, graduating August 2027</dd></div>
-      <div><dt>Based in</dt><dd>Chennai, India. Open to remote work and to relocating</dd></div>
+      <div><dt>Published</dt><dd><a href="#papers">4 IEEE papers and 5 patents</a></dd></div>
+      <div><dt>Based in</dt><dd>Chennai. Open to remote work and to relocating</dd></div>
     </dl>
+    <div class="actions">
+      <a class="btn main" href="assets/Perinba-Athiban-Resume.pdf">Résumé</a>
+      <a class="btn" href="mailto:perinbaathiban@gmail.com">Email</a>
+      <a class="btn" href="https://github.com/PerinbaBuilds">GitHub</a>
+      <a class="btn" href="https://scholar.google.com/citations?user=zQdSRO0AAAAJ&amp;hl=en">Scholar</a>
+    </div>
   </div>
+  <figure class="portrait" id="portrait">
+    <div>
+      <img src="assets/perinba-athiban.jpg" width="840" height="882" alt="Perinba Athiban, smiling, in glasses and a checked shirt">
+      <img class="sig" src="assets/perinba-athiban-signal.webp" width="840" height="882" alt="" loading="lazy">
+    </div>
+    <button type="button" id="flip">Show me as a signal</button>
+  </figure>
 </section>
 
-<section class="sheet" aria-label="Live anomaly detector">
+<section class="sheet" aria-labelledby="det">
   <div class="wrap">
     <div class="sheet-head">
-      <p><strong>Try to get one past me.</strong> Drag anywhere on the blue trace to bend it, or inject a fault. Three detectors score every sample as you go.</p>
+      <div>
+        <h2 id="det">The detectors from my ISRO project, live</h2>
+        <p>Drag the blue line or add a fault, and the strips underneath show which of the three methods notices. The signal is synthetic.</p>
+      </div>
       <div class="tools">
         <button type="button" data-fault="spike">Add a spike</button>
         <button type="button" data-fault="drift">Add a slow drift</button>
@@ -70,38 +80,92 @@
     </div>
     <div id="rec"></div>
     <p class="readout" id="readout" role="status" aria-live="polite"></p>
-    <p class="fine">The signal is synthetic, the detection is real: these are the three methods I used on launch telemetry at ISRO, rewritten in plain JavaScript and fitted to a clean run when this page loaded. An event is marked when at least two of them agree. <a href="https://github.com/PerinbaBuilds/Portfolio/blob/main/assets/recorder.js">Read the code</a></p>
     <noscript><p>Turn on JavaScript to run the detector. Everything else on this page works without it.</p></noscript>
   </div>
 </section>
 
-<section class="sec wrap" id="research">
-  <h2>Research</h2>
-  <p class="lede">The question I keep returning to is how a system can tell a real change from noise, and explain the call to someone who has to act on it. It has taken me through satellites, breath samples, market data and language models.</p>
+<section class="finding wrap" aria-labelledby="fnd">
+  <div>
+    <h2 id="fnd">Why it takes two votes</h2>
+    <p>No single method is enough. I added each fault to 500 simulated runs and timed how long each detector took to notice.</p>
+    <p>Isolation Forest misses a frozen sensor every time. It only learns splits inside the range it was trained on, so a smooth fault far outside that range scores no worse than the edge of normal. One-Class SVM is quickest, but it also raises the most false flags. So the page marks an event only when two methods agree.</p>
+    <p><a href="https://github.com/PerinbaBuilds/Portfolio/blob/main/experiments/fault-delay.js">Run the experiment yourself</a></p>
+  </div>
+  <table>
+    <caption>Median time to notice a fault</caption>
+    <thead><tr><td></td><th scope="col" style="white-space:nowrap">Z-score</th><th scope="col">Isolation Forest</th><th scope="col">One-Class SVM</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Spike</th><td>at once</td><td>at once</td><td>at once</td></tr>
+      <tr><th scope="row">Slow drift</th><td>7.0 s</td><td class="bad">missed 91%</td><td>5.5 s</td></tr>
+      <tr><th scope="row">Frozen sensor</th><td>6.5 s</td><td class="bad">missed 100%</td><td>4.0 s</td></tr>
+      <tr><th scope="row">False flags</th><td>0.3%</td><td>0.3%</td><td class="bad">2.2%</td></tr>
+    </tbody>
+  </table>
+</section>
 
+<section class="sec wrap" id="work">
+  <h2>The same problem in four kinds of data</h2>
+
+  <article class="case">
+    <div class="case-text">
+      <h3>Launch telemetry</h3>
+      <p class="soft">ISRO, Satish Dhawan Space Centre, 2025</p>
+      <p>An engineer picks a flight and a parameter and sees the measured curve against its nominal, upper and lower bounds. Bounds are interpolated to the telemetry timestamps, and every crossing is listed with its time and value. A second screen runs the three detectors and grades each anomaly as warning, high or critical.</p>
+      <p>The original code and mission data are confidential. This is my public rebuild, on sample data.</p>
+      <p><a href="https://github.com/PerinbaBuilds/Curve-Analysis-and-Anomaly-Detection">Code</a></p>
+    </div>
+    <img src="assets/work-telemetry.webp" width="1360" height="760" loading="lazy" alt="Desktop tool plotting a sample chamber pressure curve with nominal, upper and lower bounds. Five readings above the upper bound and seventeen below the lower bound are marked and listed in a table.">
+  </article>
+
+  <div class="pair">
+    <article>
+      <img src="assets/work-trades.webp" width="734" height="560" loading="lazy" alt="TradeWatch live feed. Each alert states its reason, such as: quantity 11604 is 30.8 times the median size.">
+      <h3>Live trades</h3>
+      <p class="soft">TradeWatch, 2026</p>
+      <p>Seven detectors score every trade against a rolling window for its symbol, and each alert says what tripped it. On 15,000 simulated trades they caught 248 of 258 planted episodes, with 120 false alarms.</p>
+      <p>The rules alone take about 0.3 ms per trade at the 99th percentile. Adding Isolation Forest pushes that to about 10 ms, so it can be switched off.</p>
+      <p><a href="https://github.com/PerinbaBuilds/TradeWatch">Code</a></p>
+    </article>
+    <article>
+      <img src="assets/work-transactions.webp" width="865" height="570" loading="lazy" alt="AnomalEye explaining a flagged customer: eight cash transactions between 9,000 and 10,000 dollars within 30 days.">
+      <h3>Bank transactions</h3>
+      <p class="soft">AnomalEye, 2026</p>
+      <p>You ask in plain English. A language model chooses which checks to run, but rules and Isolation Forest do the detecting, so the same data always gives the same flags.</p>
+      <p>On synthetic data it found 41 of 45 planted launderers, with 12 false positives. Layering, where money hops between accounts, was the hardest: 16 of 20.</p>
+      <p><a href="https://anomaleye.onrender.com">Demo</a> <a href="https://github.com/PerinbaBuilds/AnomalEye">Code</a></p>
+    </article>
+  </div>
+
+  <article class="case flip">
+    <img src="assets/work-models.webp" width="1690" height="529" loading="lazy" alt="EvalPipe comparison: 67.5 percent against 52.5 percent over 40 items, reported as no significant difference, p equals 0.1709.">
+    <div class="case-text">
+      <h3>Language model scores</h3>
+      <p class="soft">EvalPipe, 2026</p>
+      <p>When a model’s score moves, is that a real change or noise? EvalPipe tests it and lists the exact questions that flipped. Here a 15-point drop over 40 questions is not enough evidence (p&nbsp;=&nbsp;0.17).</p>
+      <p>I wrote the statistics without SciPy, then checked each function against it to 1e-8.</p>
+      <p><a href="https://evalpipe.onrender.com">Demo</a> <a href="https://github.com/PerinbaBuilds/AI-Evaluation-Pipeline">Code</a></p>
+    </div>
+  </article>
+
+  <div class="next">
+    <h3>What I want to work on next</h3>
+    <ul>
+      <li>Setting thresholds when nobody has labelled the faults. In the ISRO tool the engineer still types the number in.</li>
+      <li>Combining detectors that fail in different ways, with something better than a two-out-of-three vote.</li>
+      <li>Detecting spoofing from order-book events. TradeWatch only sees completed trades, so it has to infer intent.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec wrap" id="papers">
+  <h2>Papers and patents</h2>
   <ol class="papers">
-    <li>
-      <span class="soft">2025</span>
-      <div><h3>Non-Invasive Breath Analysis for Lung Cancer Screening Using CNN</h3><p>A convolutional network that screens for lung cancer from breath. 92.8% accuracy.</p></div>
-      <span class="soft">IEEE ROMA 2025</span>
-    </li>
-    <li>
-      <span class="soft">2025</span>
-      <div><h3>Enhancing CubeSat Performance with Affordable and Reliable Electrical Power Systems</h3><p>Low-cost electrical power system design for small satellites.</p></div>
-      <span class="soft">IEEE ROMA 2025</span>
-    </li>
-    <li>
-      <span class="soft">2025</span>
-      <div><h3>CNN-Based Predictive Analytics Models for ERP-Supported E-commerce</h3><p>Convolutional models for prediction on e-commerce data held in ERP systems. 93% accuracy.</p></div>
-      <span class="soft">IEEE ICSCDS 2025</span>
-    </li>
-    <li>
-      <span class="soft">2024</span>
-      <div><h3>Fisherman Location Store, Updating, and Alert System Using Cloud AWS with Satellite</h3><p>Tracks and alerts fishing crews by satellite, with AWS as the back end.</p></div>
-      <span class="soft">IEEE ICESIC 2024</span>
-    </li>
+    <li><h3>Non-Invasive Breath Analysis for Lung Cancer Screening Using CNN</h3><span>IEEE ROMA 2025</span><span class="soft">92.8% accuracy</span></li>
+    <li><h3>Enhancing CubeSat Performance with Affordable and Reliable Electrical Power Systems</h3><span>IEEE ROMA 2025</span><span></span></li>
+    <li><h3>CNN-Based Predictive Analytics Models for ERP-Supported E-commerce</h3><span>IEEE ICSCDS 2025</span><span class="soft">93% accuracy</span></li>
+    <li><h3>Fisherman Location Store, Updating, and Alert System Using Cloud AWS with Satellite</h3><span>IEEE ICESIC 2024</span><span></span></li>
   </ol>
-  <p class="after"><a href="https://scholar.google.com/citations?user=zQdSRO0AAAAJ&amp;hl=en">See these on Google Scholar</a></p>
+  <p class="after"><a href="https://scholar.google.com/citations?user=zQdSRO0AAAAJ&amp;hl=en">Google Scholar profile</a></p>
 
   <div class="split">
     <div>
@@ -116,92 +180,16 @@
       </ul>
     </div>
     <div>
-      <h3>Working on now</h3>
-      <p>Saathi, my final-year capstone: an AI companion for older people living alone that watches for falls and for early signs of cognitive change. Team of three.</p>
-      <h3 style="margin-top:34px">Recognition</h3>
+      <h3>Awards</h3>
       <ul class="plain">
-        <li>First place, 39th National Convention of Electrical Engineers, 2024, for vehicle distance estimation with YOLOv8, from more than 85 entries</li>
-        <li>Amazon ML Summer School, selected among the top 3,000 of 134,000 applicants</li>
+        <li><strong>First prize, iHackMyPlace 2026</strong>, Société Générale Global Solution Centre’s hackathon. More than 200 participants from four campuses</li>
+        <li><strong>First place, 39th National Convention of Electrical Engineers, 2024</strong>, for vehicle distance estimation with YOLOv8. More than 85 entries</li>
+        <li>Amazon ML Summer School, top 3,000 of 134,000 applicants</li>
         <li>Third place, JUC Research Awards, 2023</li>
         <li>Speaker, G20 Youth Cabinet</li>
       </ul>
     </div>
   </div>
-</section>
-
-<section class="sec wrap" id="work">
-  <h2>Projects</h2>
-  <p class="lede">Each one sets out to answer a question. The code for all of them is public.</p>
-
-  <article class="job">
-    <div>
-      <h3>EvalPipe</h3>
-      <p class="q">Is the new model better, or did it just get lucky?</p>
-      <p>An evaluation pipeline for LLM applications. It runs two versions over the same questions, tests the difference properly, and names the exact answers that broke even when the average went up.</p>
-      <p>I wrote the statistics from scratch (z-test, Welch’s t, Wilson intervals, bootstrap) and checked them against SciPy to 1e-8. 265 tests, 93% coverage, and it runs offline with no API key.</p>
-      <div class="links"><a href="https://evalpipe.onrender.com">Try the demo</a><a href="https://github.com/PerinbaBuilds/AI-Evaluation-Pipeline">Read the code</a></div>
-    </div>
-    <figure class="fig">
-      <svg viewBox="0 0 520 210" role="img" aria-label="Pass rates with 95 percent intervals. Version 2: 67.5 percent, 52.0 to 79.9. Version 1: 52.5 percent, 37.5 to 67.1. The intervals overlap.">
-        <rect x="240" y="18" width="75.5" height="140" fill="#fff" opacity=".7"/>
-        <g stroke="#b7d0bd"><path d="M80 18V158M180 18V158M280 18V158M380 18V158M480 18V158"/></g>
-        <g class="dim"><text class="dim" x="80" y="180" text-anchor="middle">20%</text><text class="dim" x="180" y="180" text-anchor="middle">40%</text><text class="dim" x="280" y="180" text-anchor="middle">60%</text><text class="dim" x="380" y="180" text-anchor="middle">80%</text><text class="dim" x="480" y="180" text-anchor="middle">100%</text></g>
-        <g stroke="#1f43d8" stroke-width="3"><path d="M240 64H379.5M240 56V72M379.5 56V72"/></g><circle cx="317.5" cy="64" r="7" fill="#1f43d8"/>
-        <g stroke="#101b33" stroke-width="3"><path d="M167.5 122H315.5M167.5 114V130M315.5 114V130"/></g><circle cx="242.5" cy="122" r="7" fill="#101b33"/>
-        <text x="0" y="69">v2</text><text x="0" y="127">v1</text>
-        <text class="big" x="317.5" y="46" text-anchor="middle">67.5%</text><text class="big" x="242.5" y="104" text-anchor="middle">52.5%</text>
-      </svg>
-      <figcaption>A 15-point gap that proves nothing. With only 40 questions the 95% intervals overlap (white band) and p&nbsp;=&nbsp;0.17, so EvalPipe asks for more data. From the built-in demo, which uses a simulated model.</figcaption>
-    </figure>
-  </article>
-
-  <article class="job">
-    <div>
-      <h3>TradeWatch</h3>
-      <p class="q">Can market abuse be caught as it happens, with a reason attached?</p>
-      <p>A streaming surveillance engine. Seven detectors score each trade for spoofing, wash trades, spikes and bad prints, and every alert carries a plain-English explanation. The same rules run in batch on Spark and Hadoop for backtesting.</p>
-      <p>On a labelled benchmark of 15,000 trades it caught 248 of 258 injected episodes with a false-alarm rate under 1%. Precision was 67%, which is the number I would work on next.</p>
-      <div class="links"><a href="https://github.com/PerinbaBuilds/TradeWatch">Read the code</a></div>
-    </div>
-    <figure class="fig">
-      <svg viewBox="0 0 520 226" role="img" aria-label="Share of injected episodes caught: price spike 100 percent, volume spike 97.6, trade velocity 95.1, wash trades 94.9, spoofing 92.3.">
-        <g fill="#fff" opacity=".7"><path d="M150 14h280v26H150zM150 58h280v26H150zM150 102h280v26H150zM150 146h280v26H150zM150 190h280v26H150z"/></g>
-        <g fill="#1f43d8"><path d="M150 14h280.0v26H150zM150 58h273.3v26H150zM150 102h266.3v26H150zM150 146h265.7v26H150zM150 190h258.4v26H150z"/></g>
-        <g><text x="0" y="32">Price spike</text><text x="0" y="76">Volume spike</text><text x="0" y="120">Trade velocity</text><text x="0" y="164">Wash trades</text><text x="0" y="208">Spoofing</text></g>
-        <g text-anchor="end"><text class="big" x="520" y="34">100%</text><text class="big" x="520" y="78">97.6%</text><text class="big" x="520" y="122">95.1%</text><text class="big" x="520" y="166">94.9%</text><text class="big" x="520" y="210">92.3%</text></g>
-      </svg>
-      <figcaption>Share of injected episodes caught, by type. Spoofing is the hardest. Each decision takes about 0.3 ms at the 99th percentile. Recall and speed are both checked in CI.</figcaption>
-    </figure>
-  </article>
-
-  <article class="job">
-    <div>
-      <h3>Semantic RAG Search</h3>
-      <p class="q">Can you get a cited answer out of 18,000 messy posts from 1993?</p>
-      <p>A retrieval pipeline over the 20 Newsgroups archive. It grades what it retrieved, rewrites the question and tries again when the results are weak, then answers only from the posts it kept.</p>
-      <p>Repeat questions come from a semantic cache. Fuzzy clustering decides where to look, so a lookup touches two buckets out of fifteen, trading a rare miss at a cluster edge for much less work.</p>
-      <div class="links"><a href="https://perinbabuilds-newsgroups-search.hf.space">Try the demo</a><a href="https://github.com/PerinbaBuilds/Semantic-RAG-Search">Read the code</a></div>
-    </div>
-    <figure class="fig">
-      <svg viewBox="0 0 520 210" role="img" aria-label="Fifteen cache buckets. A query is routed to two of them.">
-        <g fill="#fff" stroke="#8fae97"><path d="M170 12h62v54h-62zM242 12h62v54h-62zM314 12h62v54h-62zM386 12h62v54h-62zM458 12h62v54h-62zM170 78h62v54h-62zM386 78h62v54h-62zM458 78h62v54h-62zM170 144h62v54h-62zM242 144h62v54h-62zM314 144h62v54h-62zM386 144h62v54h-62zM458 144h62v54h-62z"/></g>
-        <path d="M242 78h62v54h-62zM314 78h62v54h-62z" fill="#1f43d8"/>
-        <path d="M70 105C130 105 150 74 206 72C240 71 262 72 270 88M206 72C290 68 336 70 344 88" fill="none" stroke="#101b33" stroke-width="2"/>
-        <circle cx="66" cy="105" r="7" fill="#101b33"/>
-        <text x="66" y="136" text-anchor="middle">New question</text>
-        <g fill="#fff"><circle cx="258" cy="102" r="3.4"/><circle cx="274" cy="116" r="3.4"/><circle cx="288" cy="99" r="3.4"/><circle cx="330" cy="114" r="3.4"/><circle cx="346" cy="104" r="3.4"/><circle cx="361" cy="118" r="3.4"/></g>
-      </svg>
-      <figcaption>A cache lookup searches the two nearest clusters and skips the other thirteen. Adding a third raised recall by less than 1%.</figcaption>
-    </figure>
-  </article>
-
-  <ul class="more">
-    <li><strong>AnomalEye</strong><p>Ask “which customers are laundering money?” in plain English. A language model plans the investigation, and deterministic detectors do the finding, so every flag can be reproduced.</p><div class="links"><a href="https://anomaleye.onrender.com">Demo</a><a href="https://github.com/PerinbaBuilds/AnomalEye">Code</a></div></li>
-    <li><strong>TaskPilot</strong><p>A cloud job scheduler that weighs carbon alongside cost and latency, using Q-learning to improve its placements.</p><div class="links"><a href="https://taskpilot-krt8.onrender.com">Demo</a><a href="https://github.com/PerinbaBuilds/TaskPilot">Code</a></div></li>
-    <li><strong>LifeLane</strong><p>Simulated traffic signals that detect an ambulance by GPS or siren and turn green ahead of it.</p><div class="links"><a href="https://perinbabuilds.github.io/Smart-Traffic-System/">Demo</a><a href="https://github.com/PerinbaBuilds/Smart-Traffic-System">Code</a></div></li>
-    <li><strong>BloodBank Finder</strong><p>Matches urgent hospital requests with compatible donors nearby and alerts them the moment a request is posted.</p><div class="links"><a href="https://blood-bank-finder.vercel.app/">Demo</a><a href="https://github.com/PerinbaBuilds/BloodBank-Finder">Code</a></div></li>
-  </ul>
-  <p class="after soft">Some demos sleep when idle and take up to a minute to wake. <a href="https://github.com/PerinbaBuilds?tab=repositories">See everything on GitHub</a></p>
 </section>
 
 <section class="sec wrap" id="experience">
@@ -213,22 +201,12 @@
       <p>Data Engineer Intern</p>
       <p class="soft">June to July 2026, Chennai</p>
     </div>
-    <div>
-      <figure class="fig">
-        <svg class="wide" viewBox="0 0 520 72" role="img" aria-label="Query time before: 65 seconds. After: 0.77 seconds, drawn to scale.">
-          <path d="M80 4h370v24H80z" fill="#101b33"/><path d="M80 44h4.4v24H80z" fill="#1f43d8"/>
-          <text x="0" y="21">Before</text><text x="0" y="61">After</text>
-          <text class="big" x="520" y="22" text-anchor="end">65 s</text><text class="big" x="94" y="62">0.77 s</text>
-        </svg>
-        <figcaption>The slowest analytics query, drawn to scale: 84 times faster, with output verified byte for byte.</figcaption>
-      </figure>
-      <ul>
-        <li>Cut query times across three production services by pushing aggregation down to the database and replacing offset pagination with keyset pagination.</li>
-        <li>Built TangoOps, a role-gated console with audit logging that runs migration and audit workflows for 6,321 stores.</li>
-        <li>Turned a five-phase manual fix for a YOLO/ReID version mismatch into one safe-to-rerun AWS Glue job, cutting engineer effort per incident by about 90%.</li>
-        <li>Split store discovery from migration with an SQS queue, which removed repeated S3 reads, and shipped one Lambda API that serves clients with different business rules.</li>
-      </ul>
-    </div>
+    <ul>
+      <li>Took a production analytics query from 65 seconds to 0.77, with byte-identical output, by pushing aggregation into the database and replacing offset pagination with keyset pagination.</li>
+      <li>Built TangoOps, a role-gated console with audit logging that runs migration and audit workflows for 6,321 stores.</li>
+      <li>Turned a five-phase manual fix for a YOLO/ReID version mismatch into one AWS Glue job that is safe to rerun, cutting engineer effort per incident by about 90%.</li>
+      <li>Split store discovery from migration with an SQS queue, which removed repeated S3 reads.</li>
+    </ul>
   </article>
 
   <article class="post">
@@ -238,26 +216,38 @@
       <p class="soft">June to July 2025, Sriharikota</p>
     </div>
     <ul>
-      <li>Built a Python desktop tool that lets engineers compare launch-vehicle telemetry against its nominal curve and limits.</li>
-      <li>Added anomaly detection with Z-score, Isolation Forest and One-Class SVM, severity grading, and CSV export for post-flight review.</li>
-      <li>The original code and mission data are confidential. I rebuilt <a href="https://github.com/PerinbaBuilds/Curve-Analysis-and-Anomaly-Detection">a public version on sample data</a>.</li>
+      <li>Built the telemetry tool described above in Python, with a SQLite store and a Tkinter and Matplotlib interface.</li>
+      <li>Added Z-score, Isolation Forest and One-Class SVM detection, with severity grading and CSV export for post-flight review.</li>
     </ul>
   </article>
 
   <article class="post">
     <div>
-      <h3>Vellore Institute of Technology, Chennai</h3>
+      <h3>VIT Chennai</h3>
       <p>B.Tech, Computer Science (AI and Robotics)</p>
       <p class="soft">August 2023 to August 2027</p>
     </div>
-    <p>CGPA 8.57 out of 10. Away from work I play competitive chess: FIDE rated 1552, and a former national under-10 champion.</p>
+    <div>
+      <p>CGPA 8.57 out of 10. My capstone, with two teammates, is Saathi: an AI companion that watches for falls and early signs of cognitive change in older people living alone.</p>
+      <p style="margin-top:10px">I also play competitive chess. FIDE 1552, and once the national under-10 champion.</p>
+    </div>
   </article>
 
   <article class="post">
-    <h3>Tools I use</h3>
+    <h3>Also built</h3>
+    <ul>
+      <li>Semantic RAG Search answers questions from 18,000 old Usenet posts. <a href="https://perinbabuilds-newsgroups-search.hf.space">Demo</a> <a href="https://github.com/PerinbaBuilds/Semantic-RAG-Search">Code</a></li>
+      <li>TaskPilot schedules cloud jobs by carbon, cost and latency, using Q-learning. <a href="https://taskpilot-krt8.onrender.com">Demo</a> <a href="https://github.com/PerinbaBuilds/TaskPilot">Code</a></li>
+      <li>LifeLane turns simulated traffic lights green ahead of an ambulance. <a href="https://perinbabuilds.github.io/Smart-Traffic-System/">Demo</a> <a href="https://github.com/PerinbaBuilds/Smart-Traffic-System">Code</a></li>
+      <li>BloodBank Finder alerts compatible donors near a hospital. <a href="https://blood-bank-finder.vercel.app/">Demo</a> <a href="https://github.com/PerinbaBuilds/BloodBank-Finder">Code</a></li>
+    </ul>
+  </article>
+
+  <article class="post">
+    <h3>Tools</h3>
     <dl class="skills">
-      <div><dt>Machine learning</dt><dd>PyTorch, TensorFlow, scikit-learn, YOLOv8, sentence-transformers, LangGraph, RAGAS</dd></div>
-      <div><dt>Data</dt><dd>Kafka, Spark, OpenSearch, PostgreSQL, MySQL, MongoDB, SQLite, ChromaDB</dd></div>
+      <div><dt>Machine learning</dt><dd>scikit-learn, PyTorch, TensorFlow, YOLOv8, sentence-transformers, LangGraph</dd></div>
+      <div><dt>Data</dt><dd>Kafka, Spark, OpenSearch, PostgreSQL, MySQL, MongoDB, SQLite</dd></div>
       <div><dt>Cloud</dt><dd>AWS (Lambda, Glue, SQS, S3, EC2, IAM, CloudWatch), Docker, GitHub Actions</dd></div>
       <div><dt>Languages</dt><dd>Python, SQL, JavaScript, Java, C++, C</dd></div>
     </dl>
@@ -266,21 +256,27 @@
 
 </main>
 
-<footer class="sheet end" id="contact">
+<footer class="foot" id="contact">
   <div class="wrap">
-    <h2>Let’s talk</h2>
-    <p class="lede">If you are hiring for research or engineering, or working on a problem like these, write to me.</p>
-    <a class="big" href="mailto:perinbaathiban@gmail.com">perinbaathiban@gmail.com</a>
+    <h2>Contact</h2>
+    <p>If you work on detection problems, or are hiring for research or engineering, I would like to hear from you.</p>
+    <p class="mail"><a href="mailto:perinbaathiban@gmail.com">perinbaathiban@gmail.com</a></p>
     <div class="links">
       <a href="https://www.linkedin.com/in/perinba-athiban">LinkedIn</a>
       <a href="https://github.com/PerinbaBuilds">GitHub</a>
       <a href="https://scholar.google.com/citations?user=zQdSRO0AAAAJ&amp;hl=en">Google Scholar</a>
       <a href="assets/Perinba-Athiban-Resume.pdf">Résumé (PDF)</a>
     </div>
-    <small>© 2026 Perinba Athiban. Set in Anek Latin by Ek Type, Mumbai.</small>
+    <small>© 2026 Perinba Athiban</small>
   </div>
 </footer>
 
+<script>
+(() => {
+  const box = document.getElementById("portrait"), b = document.getElementById("flip");
+  b.addEventListener("click", () => { b.textContent = box.classList.toggle("signal") ? "Show the photo" : "Show me as a signal"; });
+})();
+</script>
 <script src="assets/recorder.js" defer></script>
 </body>
 </html>

@@ -125,6 +125,12 @@
   const spots = { spike: [108, 60, 172], drift: [62, 122, 88], stuck: [34, 158, 176] };
   const used = { spike: 0, drift: 0, stuck: 0 };
 
+  // Under Node the detectors are exported for experiments/fault-delay.js.
+  if (typeof document === "undefined") {
+    module.exports = { N, DT, NOMINAL, noise, detect, detectors, faults };
+    return;
+  }
+
   let y = base.slice();
   faults.spike(y, 142);
   let result = detect(y);

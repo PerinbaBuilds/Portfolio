@@ -17,6 +17,12 @@ Personal site of Perinba Athiban. Plain HTML, CSS and JavaScript, with no build 
 
 An event is marked when at least two agree.
 
+[`experiments/fault-delay.js`](experiments/fault-delay.js) reproduces the table on the page: 500 simulated runs per fault, timing how long each detector takes to notice.
+
+```bash
+node experiments/fault-delay.js
+```
+
 ## Run it locally
 
 ```bash
