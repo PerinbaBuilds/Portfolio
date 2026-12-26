@@ -102,32 +102,33 @@
   </div>
 </section>
 
-<section class="sec wrap" id="work" data-peak>
-  <div class="head"><h2>Inside the systems</h2><p>One working part from each. Change the inputs and see what it does.</p></div>
+<div id="work" data-peak>
+  <div class="wrap work-head"><h2>Inside the systems</h2><p>Six projects, one working part from each. Change the inputs.</p></div>
 
-  <div class="bento">
+  <article class="ch ch-eval" id="eval"><div class="wrap">
+    <header>
+      <h3>EvalPipe</h3>
+      <div><p class="def">Tells you whether a new prompt or model is better, or just lucky.</p><p class="go-links"><a href="https://evalpipe.onrender.com">Live demo</a><a href="https://github.com/PerinbaBuilds/AI-Evaluation-Pipeline">Code</a></p></div>
+    </header>
+    <p class="verdict" id="verdict" aria-live="polite">Not significant. p = 0.171</p>
+    <div id="ci"></div>
+    <div class="sliders">
+      <label>Current model <output id="o-a">52.5%</output><input type="range" id="r-a" min="5" max="95" step="0.5" value="52.5"></label>
+      <label>New model <output id="o-b">67.5%</output><input type="range" id="r-b" min="5" max="95" step="0.5" value="67.5"></label>
+      <label>Questions per run <output id="o-n">40</output><input type="range" id="r-n" min="0" max="100" step="1" value="0"></label>
+    </div>
+    <p class="note" id="eval-note">You would need 167 questions per run to detect this gap 80% of the time.</p>
+    <dl class="spec"><div><dt>Method</dt><dd>Two-proportion z-test, Welch’s t, Wilson intervals, bootstrap</dd></div><div><dt>Checked</dt><dd>Matches SciPy to 1e-8</dd></div><div><dt>Ships as</dt><dd>FastAPI dashboard, CLI and a CI gate</dd></div></dl>
+  </div></article>
 
-    <article class="tile t12 navy" id="eval">
-      <div class="tile-text">
-        <h3>EvalPipe</h3>
-        <p class="sub">Significance testing for LLM changes</p>
-        <div class="sliders">
-          <label>Current model <output id="o-a">52.5%</output><input type="range" id="r-a" min="5" max="95" step="0.5" value="52.5"></label>
-          <label>New model <output id="o-b">67.5%</output><input type="range" id="r-b" min="5" max="95" step="0.5" value="67.5"></label>
-          <label>Questions per run <output id="o-n">40</output><input type="range" id="r-n" min="0" max="100" step="1" value="0"></label>
-        </div>
-      </div>
-      <div class="stage">
-        <p class="verdict" id="verdict" aria-live="polite">Not significant. p = 0.171</p>
-        <div id="ci"></div>
-        <p class="note" id="eval-note">You would need 168 questions per run to detect this gap 80% of the time.</p>
-      </div>
-      <p class="foot-line"><span class="stack">FastAPI, SQLite, Docker. 7 scorers, CI gate, matches SciPy to 1e-8</span><span><a href="https://evalpipe.onrender.com">Demo</a> <a href="https://github.com/PerinbaBuilds/AI-Evaluation-Pipeline">Code</a></span></p>
-    </article>
-
-    <article class="tile t7 tint" id="rag">
+  <article class="ch ch-rag" id="rag"><div class="wrap">
+    <header>
       <h3>Semantic RAG Search</h3>
-      <p class="sub">Retrieval that grades itself and retries</p>
+      <p class="def">Retrieval that grades its own results, and searches again when they are weak.</p>
+      <dl class="spec"><div><dt>Corpus</dt><dd>18,159 Usenet posts</dd></div><div><dt>Graph</dt><dd>LangGraph, two attempts at most</dd></div><div><dt>Cache</dt><dd>Fuzzy C-Means, probes 2 of 15 clusters</dd></div></dl>
+      <p class="go-links"><a href="https://perinbabuilds-newsgroups-search.hf.space">Live demo</a><a href="https://github.com/PerinbaBuilds/Semantic-RAG-Search">Code</a></p>
+    </header>
+    <div class="stage">
       <div class="seg" id="rag-pick" role="group" aria-label="Scenario">
         <button type="button" data-v="good">Good first search</button><button type="button" data-v="retry">Weak first search</button><button type="button" data-v="none">Nothing relevant</button>
       </div>
@@ -137,76 +138,94 @@
       </div>
       <div class="docs" id="docs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <ol class="log" id="rag-log" aria-live="polite"><li>Pick a scenario to step through the graph.</li></ol>
-      <p class="foot-line"><span class="stack">LangGraph, ChromaDB, 18,159 documents</span><span><a href="https://perinbabuilds-newsgroups-search.hf.space">Demo</a> <a href="https://github.com/PerinbaBuilds/Semantic-RAG-Search">Code</a></span></p>
-    </article>
+    </div>
+  </div></article>
 
-    <article class="tile t5 navy" id="voice">
-      <h3>LeadSure</h3>
-      <p class="sub">Phone agent with a fallback at every stage</p>
-      <p class="hint">Click a provider to take it down.</p>
-      <div class="chain" id="chain">
-        <div><b>Speech to text</b><button type="button" aria-pressed="false">Deepgram Nova-3</button><button type="button" aria-pressed="false">Sarvam</button></div>
-        <div><b>LLM</b><button type="button" aria-pressed="false">GPT-4.1 mini</button><button type="button" aria-pressed="false">GPT-4o mini</button></div>
-        <div><b>Text to speech</b><button type="button" aria-pressed="false">Cartesia Sonic-3</button><button type="button" aria-pressed="false">Sarvam</button></div>
-      </div>
-      <p class="note" id="chain-note" aria-live="polite">All primaries up. The call runs normally.</p>
-      <p class="foot-line"><span class="stack">LiveKit, SIP, 9 tools. Version 0</span><span><a href="https://github.com/PerinbaBuilds/LeadSure.ai">Code</a></span></p>
-    </article>
-
-    <article class="tile t12 line" id="aml">
-      <div class="tile-text">
-        <h3>AnomalEye</h3>
-        <p class="sub">Anti-money-laundering agent. The LLM plans, fixed rules decide</p>
+  <article class="ch ch-aml" id="aml"><div class="wrap">
+    <header>
+      <h3>AnomalEye</h3>
+      <div><p class="def">An anti-money-laundering agent. The LLM plans the investigation, and fixed rules make the call.</p><p class="go-links"><a href="https://anomaleye.onrender.com">Live demo</a><a href="https://github.com/PerinbaBuilds/AnomalEye">Code</a></p></div>
+    </header>
+    <div class="aml-grid">
+      <div>
+        <p class="ask-label">Ask it</p>
         <div class="asks" id="asks">
-          <button type="button" data-v="cash">Find structuring patterns in the last 30 days</button>
-          <button type="button" data-v="drain">Is customer ID 1528 suspicious?</button>
           <button type="button" data-v="chain">Which customers are laundering money through layering?</button>
+          <button type="button" data-v="drain">Is customer ID 1528 suspicious?</button>
+          <button type="button" data-v="cash">Find structuring patterns in the last 30 days</button>
         </div>
       </div>
       <div class="stage">
-        <dl class="plan" id="plan"></dl>
         <div id="evidence"></div>
         <p class="note" id="aml-note" aria-live="polite"></p>
+        <dl class="plan" id="plan"></dl>
       </div>
-      <p class="foot-line"><span class="stack">Tool calling, scikit-learn, FastAPI. Precision 0.77, recall 0.91 on synthetic data</span><span><a href="https://anomaleye.onrender.com">Demo</a> <a href="https://github.com/PerinbaBuilds/AnomalEye">Code</a></span></p>
-    </article>
+    </div>
+    <dl class="spec"><div><dt>Precision</dt><dd>0.77 at customer level</dd></div><div><dt>Recall</dt><dd>0.91, weakest on layering at 0.80</dd></div><div><dt>Data</dt><dd>40,204 synthetic transactions</dd></div></dl>
+  </div></article>
 
-    <article class="tile t5 navy" id="trade">
+  <article class="ch ch-voice" id="voice"><div class="wrap">
+    <header>
+      <h3>LeadSure</h3>
+      <div><p class="def">A phone agent in English, Hindi and Tamil that keeps talking when a provider fails.</p><p class="go-links"><a href="https://github.com/PerinbaBuilds/LeadSure.ai">Code</a></p></div>
+    </header>
+    <p class="hint">Click any provider to take it down.</p>
+    <div class="chain" id="chain">
+      <div><b>Speech to text</b><button type="button" aria-pressed="false">Deepgram Nova-3</button><button type="button" aria-pressed="false">Sarvam</button></div>
+      <div><b>LLM</b><button type="button" aria-pressed="false">GPT-4.1 mini</button><button type="button" aria-pressed="false">GPT-4o mini</button></div>
+      <div><b>Text to speech</b><button type="button" aria-pressed="false">Cartesia Sonic-3</button><button type="button" aria-pressed="false">Sarvam</button></div>
+    </div>
+    <p class="note" id="chain-note" aria-live="polite">All primaries up. The call runs normally.</p>
+    <dl class="spec"><div><dt>Transport</dt><dd>LiveKit over SIP</dd></div><div><dt>Tools</dt><dd>9, for leads, booking and handover</dd></div><div><dt>Status</dt><dd>Version 0</dd></div></dl>
+  </div></article>
+
+  <article class="ch ch-trade" id="trade"><div class="wrap">
+    <header>
       <h3>TradeWatch</h3>
-      <p class="sub">Streaming trade surveillance</p>
+      <p class="def">Flags spoofing, wash trades and bad prints as each trade arrives.</p>
+      <p class="go-links"><a href="https://github.com/PerinbaBuilds/TradeWatch">Code</a></p>
+    </header>
+    <div class="stage">
+      <p class="big-num"><strong id="lat">0.36 ms</strong><span>p99 latency per trade</span></p>
       <div class="seg" id="trade-pick" role="group" aria-label="Detectors running">
         <button type="button" data-v="rules">Rules only</button><button type="button" data-v="full">With Isolation Forest</button>
       </div>
-      <div class="gauge">
-        <p><strong id="lat">0.36 ms</strong> p99 latency per trade</p><div class="bar"><i id="lat-bar"></i></div>
-        <p><strong id="thr">5,290</strong> trades per second, one core</p><div class="bar"><i id="thr-bar"></i></div>
-      </div>
-      <ul class="alerts">
-        <li><b>BTC-USD</b> self-trade: account acct_023 is both buyer and seller</li>
-        <li><b>ETH-USD</b> quantity 11604.14 is 30.8x median size</li>
-        <li><b>MSFT</b> one-sided burst: 15 buy vs 2 opposite in 3s</li>
-      </ul>
-      <p class="foot-line"><span class="stack">Kafka, Spark. Recall 0.96, precision 0.67</span><span><a href="https://github.com/PerinbaBuilds/TradeWatch">Code</a></span></p>
-    </article>
+      <p class="thr"><strong id="thr">5,290</strong> trades per second on one core</p><div class="bar"><i id="thr-bar"></i></div>
+    </div>
+    <ul class="alerts" aria-label="Sample alerts">
+      <li><b>BTC-USD</b>self-trade: account acct_023 is both buyer and seller</li>
+      <li><b>ETH-USD</b>quantity 11604.14 is 30.8x median size</li>
+      <li><b>MSFT</b>one-sided burst: 15 buy vs 2 opposite in 3s</li>
+    </ul>
+    <dl class="spec"><div><dt>Recall</dt><dd>0.96 of planted episodes</dd></div><div><dt>Precision</dt><dd>0.67</dd></div><div><dt>Scale</dt><dd>Kafka in, Spark for backtests</dd></div></dl>
+  </div></article>
 
-    <article class="tile t7 tint" id="isro">
-      <h3>ISRO telemetry tool</h3>
-      <p class="sub">Where the detector at the top of this page came from</p>
-      <img src="assets/work-telemetry.webp" width="1360" height="760" loading="lazy" alt="Desktop tool plotting a sample chamber pressure curve with its nominal, upper and lower bounds, and listing the readings that cross them.">
-      <p class="foot-line"><span class="stack">Python, SQLite, Matplotlib. Public rebuild on sample data</span><span><a href="https://github.com/PerinbaBuilds/Curve-Analysis-and-Anomaly-Detection">Code</a></span></p>
-    </article>
-  </div>
-</section>
+  <article class="ch ch-isro" id="isro">
+    <img src="assets/work-telemetry.webp" width="1360" height="760" loading="lazy" alt="Desktop tool plotting a sample chamber pressure curve with its nominal, upper and lower bounds, and listing the readings that cross them.">
+    <div>
+      <h3>ISRO telemetry</h3>
+      <p class="def">The desktop tool behind the detector at the top of this page.</p>
+      <dl class="spec"><div><dt>Compares</dt><dd>Measured curve against nominal and limits</dd></div><div><dt>Reports</dt><dd>Every violation, five error metrics</dd></div><div><dt>Source</dt><dd>Public rebuild on sample data</dd></div></dl>
+      <p class="go-links"><a href="https://github.com/PerinbaBuilds/Curve-Analysis-and-Anomaly-Detection">Code</a></p>
+    </div>
+  </article>
+</div>
 
 <section class="ahead" id="open" data-peak>
   <div class="wrap">
-    <h2>Open problems I want to work on</h2>
-    <div class="matrix" role="table" aria-label="Open problems">
-      <div class="mrow mhead" role="row"><span role="columnheader">Problem</span><span role="columnheader">What I have working</span><span role="columnheader">What is missing</span></div>
-      <div class="mrow" role="row"><h3 role="cell">Bounded agents</h3><p role="cell">Typed plans and deterministic tools, in AnomalEye</p><p role="cell">Per-tool permissions, human approval, replayable traces</p></div>
-      <div class="mrow" role="row"><h3 role="cell">LLM judge reliability</h3><p role="cell">Paired significance tests, in EvalPipe</p><p role="cell">Agreement with human labels, position bias, run-to-run variance</p></div>
-      <div class="mrow" role="row"><h3 role="cell">Knowing when to abstain</h3><p role="cell">Per-document grading and retry, in Semantic RAG Search</p><p role="cell">A calibrated re-ranker in place of serial LLM calls</p></div>
-      <div class="mrow" role="row"><h3 role="cell">Drift in deployed models</h3><p role="cell">Multi-detector voting on telemetry</p><p role="cell">The same voting on eval scores, embeddings and refusal rates</p></div>
+    <div class="ahead-head"><h2>Open problems I want to work on</h2><p class="legend"><span><i></i>Built</span><span><i class="gap"></i>Not built yet</span></p></div>
+    <div class="probs">
+      <div class="prob-pick" id="prob-pick">
+        <button type="button" data-v="agents">Bounded agents</button>
+        <button type="button" data-v="judge">LLM judge reliability</button>
+        <button type="button" data-v="abstain">Knowing when to abstain</button>
+        <button type="button" data-v="drift">Drift in deployed models</button>
+      </div>
+      <div class="prob-stage">
+        <p class="prob-q" id="prob-q" aria-live="polite">How do you let an agent act without letting it act alone?</p>
+        <ol class="blocks" id="blocks"></ol>
+        <p class="prob-from" id="prob-from"></p>
+      </div>
     </div>
     <div class="role">
       <p><strong>Roles:</strong> AI engineer, ML engineer, applied research. Full-time from January 2027, remote, in India or with relocation.</p>
@@ -248,7 +267,7 @@
 
 <section class="sec wrap" id="experience" data-peak>
   <h2>Experience</h2>
-  <article class="tile t12 navy tango" id="tango">
+  <article class="tango" id="tango">
     <div class="tile-text">
       <h3>TangoEye.ai</h3>
       <p class="sub">Data Engineer Intern, June to July 2026</p>

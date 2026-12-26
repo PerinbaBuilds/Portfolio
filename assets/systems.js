@@ -14,7 +14,7 @@
   const NS = "http://www.w3.org/2000/svg";
   const svg = (w, h, label) => {
     const e = document.createElementNS(NS, "svg");
-    e.setAttribute("viewBox", `0 0 ${w} ${h}`); e.setAttribute("height", h); e.setAttribute("role", "img"); e.setAttribute("aria-label", label);
+    e.setAttribute("viewBox", `0 0 ${w} ${h}`); e.setAttribute("role", "img"); e.setAttribute("aria-label", label);
     e.add = (tag, attrs, text) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; e.appendChild(n); return n; };
     return e;
   };
@@ -95,7 +95,7 @@
     $("eval-note").textContent = sa === sb ? "The two runs have the same pass rate." : yes
       ? `The gap is ${(100 * Math.abs(b - a)).toFixed(1)} points. This difference is unlikely to be sampling noise.`
       : `You would need ${need.toLocaleString("en")} questions per run to detect this gap 80% of the time.`;
-    const box = $("ci"), W = box.clientWidth, L = 82, X = (v) => L + v * (W - L - 8), s = svg(W, 150, `95 percent intervals for both models, ${n} questions each`);
+    const box = $("ci"), W = Math.min(box.clientWidth, box.clientWidth / (box.clientWidth > 700 ? 1.35 : 1)), L = 82, X = (v) => L + v * (W - L - 8), s = svg(W, 150, `95 percent intervals for both models, ${n} questions each`);
     const ia = wilson(sa, n), ib = wilson(sb, n), lo = Math.max(ia[0], ib[0]), hi = Math.min(ia[1], ib[1]);
     if (hi > lo) s.add("rect", { x: X(lo), y: 6, width: X(hi) - X(lo), height: 112, fill: "#2b364a" });
     for (let v = 0; v <= 100; v += 25) { s.add("line", { x1: X(v / 100), x2: X(v / 100), y1: 6, y2: 118, stroke: "#3a465c" }); s.add("text", { x: X(v / 100), y: 139, "text-anchor": v === 100 ? "end" : "middle", fill: "#b3b5c0" }, v + "%"); }
@@ -204,7 +204,7 @@
   };
   let shown = "chain";
   const evidence = () => {
-    const c = cases[shown], W = $("evidence").clientWidth, s = svg(W, 180, c.note);
+    const full = $("evidence").clientWidth, c = cases[shown], W = full > 560 ? full / 1.22 : full, s = svg(W, 180, c.note);
     c.draw(s, W); $("evidence").replaceChildren(s);
   };
   const pickCase = picker($("asks"), (v) => {
@@ -220,9 +220,35 @@
   // ---------- TradeWatch ----------
   picker($("trade-pick"), (v) => {
     const full = v === "full";
-    $("lat").textContent = full ? "10.5 ms" : "0.36 ms"; $("lat-bar").style.width = full ? "100%" : "3.4%";
+    $("lat").textContent = full ? "10.5 ms" : "0.36 ms";
     $("thr").textContent = full ? "151" : "5,290"; $("thr-bar").style.width = full ? "2.9%" : "100%";
   })("rules");
+
+  // ---------- open problems ----------
+  const problems = {
+    agents: { q: "How do you let an agent act without letting it act alone?", from: "Starts from AnomalEye, where the model already returns a typed plan.",
+      b: [["Typed plan", 1], ["Per-tool permissions", 0], ["Human approval", 0], ["Deterministic tools", 1], ["Replayable trace", 0], ["Rule-based fallback", 1]] },
+    judge: { q: "When one model grades another, how far can you trust the grade?", from: "Starts from EvalPipe, which tests differences between runs but takes the judge at its word.",
+      b: [["LLM judge", 1], ["Agreement with human labels", 0], ["Position bias check", 0], ["Variance across repeats", 0], ["Significance test", 1], ["CI gate", 1]] },
+    abstain: { q: "When should a system say it does not know?", from: "Starts from Semantic RAG Search, which grades each post with a separate LLM call.",
+      b: [["Retrieval", 1], ["LLM relevance grade", 1], ["Rewrite and retry", 1], ["Cross-encoder re-ranker", 0], ["Calibrated cut-off", 0], ["Batched scoring", 0]] },
+    drift: { q: "Models spike, drift and freeze like sensors do. Who is watching?", from: "Starts from the detector at the top of this page.",
+      b: [["Eval score stream", 0], ["Embedding drift", 0], ["Refusal rate", 0], ["Three detectors", 1], ["Two-of-three vote", 1], ["Alert with a reason", 1]] },
+  };
+  picker($("prob-pick"), (v) => {
+    const p = problems[v];
+    $("prob-q").textContent = p.q; $("prob-from").textContent = p.from;
+    $("blocks").replaceChildren(...p.b.map(([name, built]) => {
+      const li = document.createElement("li"); li.textContent = name; li.classList.toggle("gap", !built);
+      li.setAttribute("aria-label", `${name}, ${built ? "built" : "not built yet"}`); return li;
+    }));
+  })("agents");
+
+  // ---------- chapters slide over each other when they fit on the screen ----------
+  const chapters = [...document.querySelectorAll(".ch")];
+  const pin = () => chapters.forEach((c) => c.classList.toggle("pin", !still && innerWidth > 900 && c.offsetHeight <= innerHeight - 78));
+  if (chapters.length) new ResizeObserver(pin).observe(document.documentElement);
+  addEventListener("resize", pin);
 
   // ---------- TangoEye query race ----------
   let qId = 0;
