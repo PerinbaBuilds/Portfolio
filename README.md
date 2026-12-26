@@ -17,6 +17,8 @@ Personal site of Perinba Athiban. Plain HTML, CSS and JavaScript, with no build 
 
 An event is marked when at least two agree.
 
+Below it, [`assets/systems.js`](assets/systems.js) runs one part of each project: EvalPipe's significance test, the retry rule from Semantic RAG Search, LeadSure's provider fallbacks, and recorded AnomalEye and TradeWatch output.
+
 The page opens with three runs that each hide a fault, so visitors can guess before the detectors answer. [`assets/page-trace.js`](assets/page-trace.js) draws the scroll trace under the header.
 
 [`experiments/fault-delay.js`](experiments/fault-delay.js) reproduces the table on the page: 500 simulated runs per fault, timing how long each detector takes to notice.

@@ -1,0 +1,241 @@
+/*
+ * The interactive parts below the detector. Each one shows the real rule or
+ * recorded output of the project it belongs to:
+ *   delay   medians from experiments/fault-delay.js
+ *   eval    two-proportion z-test and Wilson intervals, as in EvalPipe
+ *   rag     the routing rule from rag/graph.py in Semantic RAG Search
+ *   aml     plans and evidence recorded from AnomalEye on its synthetic dataset, offline planner
+ *   trade   output of `tradewatch bench`
+ */
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = (w, h, label) => {
+    const e = document.createElementNS(NS, "svg");
+    e.setAttribute("viewBox", `0 0 ${w} ${h}`); e.setAttribute("height", h); e.setAttribute("role", "img"); e.setAttribute("aria-label", label);
+    e.add = (tag, attrs, text) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; e.appendChild(n); return n; };
+    return e;
+  };
+  const picker = (box, fn) => {
+    const buttons = [...box.querySelectorAll("button")];
+    const pick = (v) => { buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === v))); fn(v); };
+    buttons.forEach((b) => b.addEventListener("click", () => pick(b.dataset.v)));
+    return pick;
+  };
+  const once = (el, fn) => {
+    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { io.disconnect(); fn(); } }, { threshold: 0.45 });
+    io.observe(el);
+  };
+  const onWidth = (el, fn) => { let w = 0; new ResizeObserver(() => { if (el.clientWidth && el.clientWidth !== w) { w = el.clientWidth; fn(); } }).observe(el); };
+
+  // ---------- detection delay ----------
+  const delays = {
+    spike: { t: [0, 0, 0], why: "A spike is easy. All three methods flag its first sample." },
+    drift: { t: [7, null, 5.5], miss: 91, why: "Isolation Forest only splits inside the range it was trained on, so a smooth fault beyond that range scores like the edge of normal." },
+    stuck: { t: [6.5, null, 4], miss: 100, why: "The same blind spot, now in every run. One-Class SVM is quickest but raises the most false alarms, so an event needs two votes." },
+  };
+  const lanes = [...document.querySelectorAll("#race .lane")];
+  let raceId = 0;
+  const pickDelay = picker($("delay-pick"), (v) => {
+    const d = delays[v], id = ++raceId, SPAN = 20;
+    $("delay-why").textContent = d.why;
+    lanes.forEach((l, i) => {
+      l.classList.toggle("miss", d.t[i] === null);
+      l.querySelector(".track").classList.remove("done");
+      l.querySelector("em").textContent = d.t[i] === null ? `missed in ${d.miss}% of runs` : d.t[i] ? `${d.t[i].toFixed(1)} s` : "first sample";
+    });
+    const paint = (now) => lanes.forEach((l, i) => {
+      const end = d.t[i] === null ? SPAN : Math.max(0.25, d.t[i]), at = Math.min(now, end), bar = l.querySelector("i"), em = l.querySelector("em");
+      bar.style.width = (100 * at) / SPAN + "%";
+      if (now >= end) { em.style.left = d.t[i] === null ? "0" : (100 * end) / SPAN + "%"; l.querySelector(".track").classList.add("done"); }
+    });
+    if (still) { paint(SPAN); return; }
+    let t0 = 0;
+    const tick = (t) => {
+      if (id !== raceId) return;
+      t0 = t0 || t;
+      const now = ((t - t0) / 1800) * SPAN;
+      paint(Math.min(SPAN, now));
+      if (now < SPAN) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  once($("race"), () => pickDelay("drift"));
+
+  // ---------- EvalPipe ----------
+  const erfc = (x) => {
+    const z = Math.abs(x), t = 1 / (1 + 0.5 * z);
+    const r = t * Math.exp(-z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277)))))))));
+    return x >= 0 ? r : 2 - r;
+  };
+  const zTest = (sa, sb, n) => {
+    const pool = (sa + sb) / (2 * n), se = Math.sqrt(pool * (1 - pool) * (2 / n));
+    return se === 0 ? 1 : erfc(Math.abs(sb - sa) / n / se / Math.SQRT2);
+  };
+  const wilson = (s, n, z = 1.959964) => {
+    const p = s / n, d = 1 + (z * z) / n, c = (p + (z * z) / (2 * n)) / d, m = (z / d) * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n));
+    return [Math.max(0, c - m), Math.min(1, c + m)];
+  };
+  const needed = (a, b) => {
+    const p = (a + b) / 2, za = 1.959964, zb = 0.841621;
+    return Math.ceil(((za * Math.sqrt(2 * p * (1 - p)) + zb * Math.sqrt(a * (1 - a) + b * (1 - b))) / (b - a)) ** 2);
+  };
+  // The slider is logarithmic: 40 to 4,000 questions.
+  const sizeAt = (v) => { const n = 40 * Math.pow(100, v / 100); return n < 200 ? Math.round(n / 10) * 10 : n < 1000 ? Math.round(n / 50) * 50 : Math.round(n / 100) * 100; };
+  function evaluate() {
+    const n = sizeAt(+$("r-n").value), sa = Math.round((+$("r-a").value / 100) * n), sb = Math.round((+$("r-b").value / 100) * n);
+    const a = sa / n, b = sb / n, p = zTest(sa, sb, n), pct = (x) => (100 * x).toFixed(1) + "%";
+    $("o-a").textContent = pct(a); $("o-b").textContent = pct(b); $("o-n").textContent = n.toLocaleString("en");
+    const yes = p < 0.05;
+    $("verdict").classList.toggle("yes", yes);
+    $("verdict").textContent = `${yes ? (b > a ? "Significantly better." : "Significantly worse.") : "Not significant."} p ${p < 0.001 ? "< 0.001" : "= " + p.toFixed(3)}`;
+    const need = sa === sb ? 0 : needed(a, b);
+    $("eval-note").textContent = sa === sb ? "The two runs have the same pass rate." : yes
+      ? `The gap is ${(100 * Math.abs(b - a)).toFixed(1)} points. This difference is unlikely to be sampling noise.`
+      : `You would need ${need.toLocaleString("en")} questions per run to detect this gap 80% of the time.`;
+    const box = $("ci"), W = box.clientWidth, L = 82, X = (v) => L + v * (W - L - 8), s = svg(W, 150, `95 percent intervals for both models, ${n} questions each`);
+    const ia = wilson(sa, n), ib = wilson(sb, n), lo = Math.max(ia[0], ib[0]), hi = Math.min(ia[1], ib[1]);
+    if (hi > lo) s.add("rect", { x: X(lo), y: 6, width: X(hi) - X(lo), height: 112, fill: "#2b364a" });
+    for (let v = 0; v <= 100; v += 25) { s.add("line", { x1: X(v / 100), x2: X(v / 100), y1: 6, y2: 118, stroke: "#3a465c" }); s.add("text", { x: X(v / 100), y: 139, "text-anchor": v === 100 ? "end" : "middle", fill: "#b3b5c0" }, v + "%"); }
+    [["Current", a, ia, 36, "#b3b5c0"], ["New", b, ib, 88, "#ddb3a3"]].forEach(([name, v, [l, h], y, c]) => {
+      s.add("text", { x: 0, y: y + 5, fill: "#f6efec" }, name);
+      s.add("path", { d: `M${X(l)} ${y}H${X(h)}M${X(l)} ${y - 9}V${y + 9}M${X(h)} ${y - 9}V${y + 9}`, stroke: c, "stroke-width": 3, fill: "none" });
+      s.add("circle", { cx: X(v), cy: y, r: 7, fill: c });
+    });
+    box.replaceChildren(s);
+  }
+  ["r-a", "r-b", "r-n"].forEach((id) => $(id).addEventListener("input", evaluate));
+  onWidth($("ci"), evaluate);
+
+  // ---------- Semantic RAG Search ----------
+  const docs = [...document.querySelectorAll("#docs i")], nodes = Object.fromEntries([...document.querySelectorAll("#graph span")].map((n) => [n.dataset.n, n]));
+  const attempt = (k, pass) => [
+    { on: "query", say: k === 1 ? "query: attempt 1, unchanged" : "query: attempt 2, rewritten by the LLM" },
+    { on: "retrieve", seen: true, say: "retrieve: top 8 by similarity" },
+    { on: "grade", pass, say: `grade: ${pass.length || "none"} relevant` },
+  ];
+  const scenarios = {
+    good: [...attempt(1, [0, 1, 3, 6]), { on: "generate", keep: true, say: "generate: answer from 4 posts, with sources" }],
+    retry: [...attempt(1, []), { on: "", loop: true, keep: true, say: "route: nothing passed, 1 of 2 attempts used" }, ...attempt(2, [0, 2, 5]), { on: "generate", keep: true, say: "generate: answer from 3 posts, with sources" }],
+    none: [...attempt(1, []), { on: "", loop: true, keep: true, say: "route: nothing passed, 1 of 2 attempts used" }, ...attempt(2, []), { on: "generate", keep: true, say: "generate: no answer. Asks for other keywords" }],
+  };
+  let ragTimer = 0;
+  const pickRag = picker($("rag-pick"), (v) => {
+    clearTimeout(ragTimer);
+    const steps = scenarios[v], log = $("rag-log");
+    log.replaceChildren();
+    let i = 0;
+    const step = () => {
+      const s = steps[i++];
+      for (const n in nodes) nodes[n].classList.toggle("on", n === s.on);
+      $("loop").classList.toggle("on", !!s.loop);
+      if (!s.keep) docs.forEach((d, k) => { d.classList.toggle("seen", !!s.seen || !!s.pass); d.classList.toggle("pass", !!s.pass && s.pass.includes(k)); });
+      const li = document.createElement("li"); li.textContent = s.say; log.appendChild(li);
+      if (log.children.length > 6) log.firstChild.remove();
+      if (i < steps.length) { if (still) step(); else ragTimer = setTimeout(step, 720); }
+    };
+    step();
+  });
+  once($("rag"), () => pickRag("retry"));
+
+  // ---------- LeadSure ----------
+  const stages = [...document.querySelectorAll("#chain > div")].map((d) => ({ name: d.querySelector("b").textContent, b: [...d.querySelectorAll("button")], down: [false, false] }));
+  function chain() {
+    const swapped = [], dead = [];
+    stages.forEach((s) => {
+      const live = s.down[0] ? (s.down[1] ? -1 : 1) : 0;
+      s.b.forEach((b, k) => { b.classList.toggle("down", s.down[k]); b.classList.toggle("live", k === live); b.setAttribute("aria-pressed", String(s.down[k])); });
+      if (live === 1) swapped.push(`${s.name} moves to ${s.b[1].textContent}`);
+      if (live < 0) dead.push(s.name);
+    });
+    $("chain-note").textContent = dead.length ? `${dead.join(" and ")}: both options are down, so the agent cannot continue the call.`
+      : swapped.length ? `${swapped.join(". ")}. The call continues.` : "All primaries up. The call runs normally.";
+  }
+  stages.forEach((s) => s.b.forEach((b, k) => b.addEventListener("click", () => { s.down[k] = !s.down[k]; chain(); })));
+  chain();
+
+  // ---------- AnomalEye ----------
+  const cases = {
+    cash: {
+      plan: [["intent", "find_pattern"], ["filters", "30 March to 29 April"], ["typologies", "structuring"], ["scope", "9,924 transactions"]],
+      note: "3 customers flagged. Customer 1794 made 9 cash deposits, $85,769 in total, each just under the $10,000 reporting line.",
+      draw(s, W) {
+        const d = [[0.33, 9631.56], [0.58, 9614.39], [1.42, 9715.8], [6.42, 9211.33], [7.5, 9683.9], [9.33, 9326.63], [9.71, 9334.72], [17.42, 9672.47], [19.54, 9578.14]];
+        const X = (v) => 66 + (v / 21) * (W - 84), Y = (v) => 150 - ((v - 9000) / 1150) * 130;
+        s.add("line", { x1: 66, x2: W, y1: Y(10000), y2: Y(10000), stroke: "#b9301c", "stroke-width": 2, "stroke-dasharray": "6 5" });
+        s.add("text", { x: 0, y: Y(10000) + 5, fill: "#b9301c" }, "$10,000"); s.add("text", { x: 0, y: Y(9000) + 4, fill: "#5b6170" }, "$9,000");
+        s.add("line", { x1: 66, x2: W, y1: Y(9000), y2: Y(9000), stroke: "#d3c7c1" });
+        d.forEach(([x, v]) => { s.add("line", { x1: X(x), x2: X(x), y1: Y(9000), y2: Y(v), stroke: "#171e2b", "stroke-width": 2 }); s.add("circle", { cx: X(x), cy: Y(v), r: 6, fill: "#171e2b" }); });
+        s.add("text", { x: 66, y: 174, fill: "#5b6170" }, "1 April"); s.add("text", { x: W, y: 174, "text-anchor": "end", fill: "#5b6170" }, "21 April");
+      },
+    },
+    drain: {
+      plan: [["intent", "single_entity"], ["customer", "1528"], ["tools", "features, typologies, classify"], ["scope", "47 transactions"]],
+      note: "Flagged for review. A credit of $111,024 was 94% drained within 72 hours. It also shows 8 structured cash deposits.",
+      draw(s, W) {
+        const out = [[6, 15789.84], [17, 15789.84], [23, 15789.84], [34, 15789.84], [39, 15789.84], [45, 15789.84], [62.7, 369.44], [67, 9392.42]];
+        const X = (h) => 66 + ((h + 6) / 80) * (W - 74), Y = (v) => 150 - (v / 118000) * 136;
+        let v = 111024.41, p = `M${X(-6)} ${Y(0)}H${X(0)}V${Y(v)}`;
+        out.forEach(([h, a]) => { p += `H${X(h)}`; v -= a; p += `V${Y(v)}`; });
+        p += `H${X(74)}`;
+        s.add("path", { d: p + `V${Y(0)}Z`, fill: "#f0ddd5" }); s.add("path", { d: p, fill: "none", stroke: "#171e2b", "stroke-width": 2.5 });
+        s.add("text", { x: 0, y: Y(111024) + 6, fill: "#171e2b" }, "$111k"); s.add("text", { x: 0, y: Y(0), fill: "#5b6170" }, "$0");
+        [0, 24, 48, 72].forEach((h) => s.add("text", { x: X(h), y: 174, "text-anchor": h === 72 ? "end" : "middle", fill: "#5b6170" }, h + " h"));
+        s.add("text", { x: X(50), y: Y(74000), "text-anchor": "middle", fill: "#b9301c" }, W < 420 ? "94% gone" : "94% gone in 72 hours");
+      },
+    },
+    chain: {
+      plan: [["intent", "find_pattern"], ["typologies", "layering"], ["tools", "features, typologies, classify"], ["scope", "40,204 transactions"]],
+      note: "20 customers flagged. This chain moved the money through five accounts in 13 hours, losing a little at each hop.",
+      draw(s, W) {
+        const ids = [1711, 1664, 1647, 1644, 1077], hop = [["$55.7k", "14:00"], ["$54.8k", "22:00"], ["$49.8k", "00:00"], ["$48.1k", "03:00"]];
+        const small = W < 460, r = small ? 22 : 29, X = (i) => r + 2 + (i / 4) * (W - 2 * r - 4), y = 84;
+        hop.forEach(([a, t], i) => {
+          const x1 = X(i) + r, x2 = X(i + 1) - r, mid = (X(i) + X(i + 1)) / 2;
+          s.add("path", { d: `M${x1} ${y}H${x2 - 2}M${x2 - 9} ${y - 6}L${x2 - 1} ${y}L${x2 - 9} ${y + 6}`, stroke: "#b9301c", "stroke-width": 2.5, fill: "none" });
+          s.add("text", { x: mid, y: y - r - 12, "text-anchor": "middle", fill: "#171e2b", style: small ? "font-size:12px" : "" }, a);
+          s.add("text", { x: mid, y: y + r + 24, "text-anchor": "middle", fill: "#5b6170", style: small ? "font-size:12px" : "" }, t);
+        });
+        ids.forEach((id, i) => { s.add("circle", { cx: X(i), cy: y, r, fill: "#171e2b" }); s.add("text", { x: X(i), y: y + 5, "text-anchor": "middle", fill: "#fff", style: small ? "font-size:12px" : "" }, id); });
+      },
+    },
+  };
+  let shown = "chain";
+  const evidence = () => {
+    const c = cases[shown], W = $("evidence").clientWidth, s = svg(W, 180, c.note);
+    c.draw(s, W); $("evidence").replaceChildren(s);
+  };
+  const pickCase = picker($("asks"), (v) => {
+    shown = v;
+    const c = cases[v];
+    $("plan").replaceChildren(...c.plan.flatMap(([k, x]) => { const a = document.createElement("dt"), b = document.createElement("dd"); a.textContent = k; b.textContent = x; return [a, b]; }));
+    $("aml-note").textContent = c.note;
+    evidence();
+  });
+  pickCase("chain");
+  onWidth($("evidence"), evidence);
+
+  // ---------- TradeWatch ----------
+  picker($("trade-pick"), (v) => {
+    const full = v === "full";
+    $("lat").textContent = full ? "10.5 ms" : "0.36 ms"; $("lat-bar").style.width = full ? "100%" : "3.4%";
+    $("thr").textContent = full ? "151" : "5,290"; $("thr-bar").style.width = full ? "2.9%" : "100%";
+  })("rules");
+
+  // ---------- TangoEye query race ----------
+  let qId = 0;
+  $("q-run").addEventListener("click", () => {
+    const id = ++qId, OLD = 65, NEW = 0.77;
+    const paint = (s) => {
+      const a = Math.min(OLD, s), b = Math.min(NEW, s);
+      $("q-old").style.width = (100 * a) / OLD + "%"; $("q-new").style.width = (100 * b) / OLD + "%";
+      $("q-old-t").textContent = a >= OLD ? "65 s" : a.toFixed(1) + " s"; $("q-new-t").textContent = b >= NEW ? "0.77 s" : b.toFixed(2) + " s";
+    };
+    if (still) { paint(OLD); return; }
+    let t0 = 0;
+    const tick = (t) => { if (id !== qId) return; t0 = t0 || t; const s = ((t - t0) / 1000) * 10; paint(s); if (s < OLD) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  });
+})();

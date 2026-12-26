@@ -82,96 +82,118 @@
   </div></div>
 </section>
 
-<section class="finding wrap" aria-labelledby="fnd" data-peak>
+<section class="delay wrap" aria-labelledby="fnd" data-peak>
   <div>
-    <h2 id="fnd">Detection delay by fault type</h2>
-    <p>500 simulated runs per fault. Each sample becomes two features in units of σ: its residual from the nominal curve, and the change in that residual.</p>
-    <p>Isolation Forest draws its splits between the minimum and maximum of the training sample, so a smooth fault beyond that range gets the same path length as the edge of normal. One-Class SVM (RBF, ν&nbsp;=&nbsp;0.02) reacts first, at the cost of a 2.2% false-positive rate. Requiring two of three to agree brings that down to 0.34%.</p>
+    <h2 id="fnd">Which detector sees it first?</h2>
+    <p>Median delay over 500 simulated runs of each fault.</p>
+    <div class="seg" id="delay-pick" role="group" aria-label="Fault type">
+      <button type="button" data-v="spike">Spike</button><button type="button" data-v="drift">Slow drift</button><button type="button" data-v="stuck">Frozen sensor</button>
+    </div>
+    <p class="why" id="delay-why" aria-live="polite">Isolation Forest only splits inside the range it was trained on, so a smooth fault beyond that range scores like the edge of normal.</p>
     <p><a href="https://github.com/PerinbaBuilds/Portfolio/blob/main/experiments/fault-delay.js">Reproduce the experiment</a></p>
   </div>
-  <table>
-    <caption>Median delay to detection</caption>
-    <thead><tr><td></td><th scope="col" style="white-space:nowrap">Z-score</th><th scope="col">Isolation Forest</th><th scope="col">One-Class SVM</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Spike</th><td>0 s</td><td>0 s</td><td>0 s</td></tr>
-      <tr><th scope="row">Slow drift</th><td>7.0 s</td><td class="bad">missed 91%</td><td>5.5 s</td></tr>
-      <tr><th scope="row">Frozen sensor</th><td>6.5 s</td><td class="bad">missed 100%</td><td>4.0 s</td></tr>
-      <tr><th scope="row">False positives</th><td>0.3%</td><td>0.3%</td><td class="bad">2.2%</td></tr>
-    </tbody>
-  </table>
+  <div class="race" id="race">
+    <div class="race-head"><span>Seconds after the fault starts</span><span>False positives</span></div>
+    <div class="lane"><b>Z-score</b><div class="track"><i></i><em>7.0 s</em></div><span>0.3%</span></div>
+    <div class="lane"><b>Isolation Forest</b><div class="track"><i></i><em>missed in 91% of runs</em></div><span>0.3%</span></div>
+    <div class="lane"><b>One-Class SVM</b><div class="track"><i></i><em>5.5 s</em></div><span>2.2%</span></div>
+    <div class="ticks" aria-hidden="true"><span>0</span><span>5</span><span>10</span><span>15</span><span>20 s</span></div>
+    <p class="vote">Two votes out of three: 0.34% false positives.</p>
+  </div>
 </section>
 
 <section class="sec wrap" id="work" data-peak>
-  <h2>Selected systems</h2>
+  <div class="head"><h2>Inside the systems</h2><p>One working part from each. Change the inputs and see what it does.</p></div>
 
-  <article class="case flip">
-    <img src="assets/work-transactions.webp" width="865" height="570" loading="lazy" alt="AnomalEye explaining a flagged customer: eight cash transactions between 9,000 and 10,000 dollars within 30 days.">
-    <div class="case-text">
-      <h3>AnomalEye: LLM-planned AML investigation</h3>
-      <p class="stack">Llama 3.3 70B, FastAPI, scikit-learn, React</p>
-      <p>An anti-money-laundering agent. The LLM returns a typed plan through a tool call, then writes up the findings. All detection in between is deterministic: rules for structuring, smurfing, layering and rapid cash-out, plus Isolation Forest.</p>
-      <p>Customer-level precision 0.77 and recall 0.91 on 40,204 synthetic transactions. Layering is the weakest typology, at 0.80 recall. On a timeout or malformed JSON, a rule-based planner takes over.</p>
-      <p><a href="https://anomaleye.onrender.com">Demo</a> <a href="https://github.com/PerinbaBuilds/AnomalEye">Code</a></p>
-    </div>
-  </article>
+  <div class="bento">
 
-  <div class="pair">
-    <article>
-<pre><code>def route_after_grading(state):
-    if state.get("has_relevant_docs"):
-        return "generate"
-    if state.get("rewrite_attempts", 0) &lt; MAX_REWRITE_ATTEMPTS:
-        return "analyze_query"
-    return "generate"</code></pre>
-      <h3>Semantic RAG Search: self-correcting retrieval</h3>
-      <p class="stack">LangGraph, ChromaDB, MiniLM, RAGAS</p>
-      <p>A LangGraph state machine over 18,159 documents. It retrieves the top 8, grades each for relevance, and rewrites the query and retries when none pass. Generation is grounded in the surviving documents and cites them.</p>
-      <p>A semantic cache routes lookups by Fuzzy C-Means membership, probing 2 of 15 clusters at a 0.85 similarity threshold.</p>
-      <p><a href="https://perinbabuilds-newsgroups-search.hf.space">Demo</a> <a href="https://github.com/PerinbaBuilds/Semantic-RAG-Search">Code</a></p>
+    <article class="tile t12 navy" id="eval">
+      <div class="tile-text">
+        <h3>EvalPipe</h3>
+        <p class="sub">Significance testing for LLM changes</p>
+        <div class="sliders">
+          <label>Current model <output id="o-a">52.5%</output><input type="range" id="r-a" min="5" max="95" step="0.5" value="52.5"></label>
+          <label>New model <output id="o-b">67.5%</output><input type="range" id="r-b" min="5" max="95" step="0.5" value="67.5"></label>
+          <label>Questions per run <output id="o-n">40</output><input type="range" id="r-n" min="0" max="100" step="1" value="0"></label>
+        </div>
+      </div>
+      <div class="stage">
+        <p class="verdict" id="verdict" aria-live="polite">Not significant. p = 0.171</p>
+        <div id="ci"></div>
+        <p class="note" id="eval-note">You would need 168 questions per run to detect this gap 80% of the time.</p>
+      </div>
+      <p class="foot-line"><span class="stack">FastAPI, SQLite, Docker. 7 scorers, CI gate, matches SciPy to 1e-8</span><span><a href="https://evalpipe.onrender.com">Demo</a> <a href="https://github.com/PerinbaBuilds/AI-Evaluation-Pipeline">Code</a></span></p>
     </article>
-    <article>
-<pre><code>brain = llm.FallbackAdapter(
-    [
-        openai.LLM(model="gpt-4.1-mini"),
-        openai.LLM(model="gpt-4o-mini"),
-    ],
-    attempt_timeout=4.0,
-)</code></pre>
-      <h3>LeadSure: real-time voice agent</h3>
-      <p class="stack">LiveKit, SIP, Deepgram Nova-3, Cartesia Sonic-3</p>
-      <p>A phone agent for English, Hindi, Tamil and mixed speech, with nine tools for leads, scheduling, callbacks and human transfer. Turn detection, preemptive generation and false-interruption recovery keep it conversational.</p>
-      <p>Speech-to-text, LLM and text-to-speech each sit behind a fallback adapter. Version 0.</p>
-      <p><a href="https://github.com/PerinbaBuilds/LeadSure.ai">Code</a></p>
-    </article>
-  </div>
 
-  <article class="case">
-    <div class="case-text">
-      <h3>EvalPipe: statistical evaluation for LLMs</h3>
-      <p class="stack">FastAPI, SQLite, Docker, GitHub Actions</p>
-      <p>Pairs two runs item by item, then applies a two-proportion z-test to pass rate and Welch’s t-test to score. It reports confidence intervals, effect sizes and every item that flipped. Shown here: a 15-point drop at n&nbsp;=&nbsp;40, p&nbsp;=&nbsp;0.17.</p>
-      <p>Seven scorers including an LLM judge, and a CI gate on pass rate. The statistics are implemented from scratch and match SciPy to 1e-8.</p>
-      <p><a href="https://evalpipe.onrender.com">Demo</a> <a href="https://github.com/PerinbaBuilds/AI-Evaluation-Pipeline">Code</a></p>
-    </div>
-    <img src="assets/work-models.webp" width="1690" height="529" loading="lazy" alt="EvalPipe comparison: 67.5 percent against 52.5 percent over 40 items, reported as no significant difference, p equals 0.1709.">
-  </article>
-
-  <div class="pair">
-    <article>
-      <img src="assets/work-trades.webp" width="734" height="560" loading="lazy" alt="TradeWatch live feed. Each alert states its reason, such as: quantity 11604 is 30.8 times the median size.">
-      <h3>TradeWatch: streaming trade surveillance</h3>
-      <p class="stack">Kafka, FastAPI, Spark, scikit-learn</p>
-      <p>Seven detectors over per-symbol event-time windows, covering spoofing, wash trades, velocity bursts and price or volume spikes. Event recall 0.96, precision 0.67, false-positive rate under 1% on 15,000 simulated trades.</p>
-      <p>p99 latency is about 0.3 ms for the rule core and 10 ms with online Isolation Forest, so the model can be moved out of the hot path.</p>
-      <p><a href="https://github.com/PerinbaBuilds/TradeWatch">Code</a></p>
+    <article class="tile t7 tint" id="rag">
+      <h3>Semantic RAG Search</h3>
+      <p class="sub">Retrieval that grades itself and retries</p>
+      <div class="seg" id="rag-pick" role="group" aria-label="Scenario">
+        <button type="button" data-v="good">Good first search</button><button type="button" data-v="retry">Weak first search</button><button type="button" data-v="none">Nothing relevant</button>
+      </div>
+      <div class="graph" id="graph" aria-hidden="true">
+        <span data-n="query">query</span><span data-n="retrieve">retrieve</span><span data-n="grade">grade</span><span data-n="generate">generate</span>
+        <div class="loop" id="loop">rewrite and retry</div>
+      </div>
+      <div class="docs" id="docs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <ol class="log" id="rag-log" aria-live="polite"><li>Pick a scenario to step through the graph.</li></ol>
+      <p class="foot-line"><span class="stack">LangGraph, ChromaDB, 18,159 documents</span><span><a href="https://perinbabuilds-newsgroups-search.hf.space">Demo</a> <a href="https://github.com/PerinbaBuilds/Semantic-RAG-Search">Code</a></span></p>
     </article>
-    <article>
-      <img src="assets/work-telemetry.webp" width="1360" height="760" loading="lazy" alt="Desktop tool plotting a sample chamber pressure curve with its nominal, upper and lower bounds, and marking the readings that cross them.">
-      <h3>ISRO: launch-vehicle telemetry analysis</h3>
-      <p class="stack">Python, SQLite, scikit-learn, Matplotlib</p>
-      <p>Interpolates nominal, upper and lower bounds onto telemetry timestamps, logs every violation, and reports MSE, RMSE, MAE, maximum error and Euclidean distance. The three detectors above run on the same data with severity grading.</p>
-      <p>The mission code and data are confidential. This is a public rebuild on sample data.</p>
-      <p><a href="https://github.com/PerinbaBuilds/Curve-Analysis-and-Anomaly-Detection">Code</a></p>
+
+    <article class="tile t5 navy" id="voice">
+      <h3>LeadSure</h3>
+      <p class="sub">Phone agent with a fallback at every stage</p>
+      <p class="hint">Click a provider to take it down.</p>
+      <div class="chain" id="chain">
+        <div><b>Speech to text</b><button type="button" aria-pressed="false">Deepgram Nova-3</button><button type="button" aria-pressed="false">Sarvam</button></div>
+        <div><b>LLM</b><button type="button" aria-pressed="false">GPT-4.1 mini</button><button type="button" aria-pressed="false">GPT-4o mini</button></div>
+        <div><b>Text to speech</b><button type="button" aria-pressed="false">Cartesia Sonic-3</button><button type="button" aria-pressed="false">Sarvam</button></div>
+      </div>
+      <p class="note" id="chain-note" aria-live="polite">All primaries up. The call runs normally.</p>
+      <p class="foot-line"><span class="stack">LiveKit, SIP, 9 tools. Version 0</span><span><a href="https://github.com/PerinbaBuilds/LeadSure.ai">Code</a></span></p>
+    </article>
+
+    <article class="tile t12 line" id="aml">
+      <div class="tile-text">
+        <h3>AnomalEye</h3>
+        <p class="sub">Anti-money-laundering agent. The LLM plans, fixed rules decide</p>
+        <div class="asks" id="asks">
+          <button type="button" data-v="cash">Find structuring patterns in the last 30 days</button>
+          <button type="button" data-v="drain">Is customer ID 1528 suspicious?</button>
+          <button type="button" data-v="chain">Which customers are laundering money through layering?</button>
+        </div>
+      </div>
+      <div class="stage">
+        <dl class="plan" id="plan"></dl>
+        <div id="evidence"></div>
+        <p class="note" id="aml-note" aria-live="polite"></p>
+      </div>
+      <p class="foot-line"><span class="stack">Tool calling, scikit-learn, FastAPI. Precision 0.77, recall 0.91 on synthetic data</span><span><a href="https://anomaleye.onrender.com">Demo</a> <a href="https://github.com/PerinbaBuilds/AnomalEye">Code</a></span></p>
+    </article>
+
+    <article class="tile t5 navy" id="trade">
+      <h3>TradeWatch</h3>
+      <p class="sub">Streaming trade surveillance</p>
+      <div class="seg" id="trade-pick" role="group" aria-label="Detectors running">
+        <button type="button" data-v="rules">Rules only</button><button type="button" data-v="full">With Isolation Forest</button>
+      </div>
+      <div class="gauge">
+        <p><strong id="lat">0.36 ms</strong> p99 latency per trade</p><div class="bar"><i id="lat-bar"></i></div>
+        <p><strong id="thr">5,290</strong> trades per second, one core</p><div class="bar"><i id="thr-bar"></i></div>
+      </div>
+      <ul class="alerts">
+        <li><b>BTC-USD</b> self-trade: account acct_023 is both buyer and seller</li>
+        <li><b>ETH-USD</b> quantity 11604.14 is 30.8x median size</li>
+        <li><b>MSFT</b> one-sided burst: 15 buy vs 2 opposite in 3s</li>
+      </ul>
+      <p class="foot-line"><span class="stack">Kafka, Spark. Recall 0.96, precision 0.67</span><span><a href="https://github.com/PerinbaBuilds/TradeWatch">Code</a></span></p>
+    </article>
+
+    <article class="tile t7 tint" id="isro">
+      <h3>ISRO telemetry tool</h3>
+      <p class="sub">Where the detector at the top of this page came from</p>
+      <img src="assets/work-telemetry.webp" width="1360" height="760" loading="lazy" alt="Desktop tool plotting a sample chamber pressure curve with its nominal, upper and lower bounds, and listing the readings that cross them.">
+      <p class="foot-line"><span class="stack">Python, SQLite, Matplotlib. Public rebuild on sample data</span><span><a href="https://github.com/PerinbaBuilds/Curve-Analysis-and-Anomaly-Detection">Code</a></span></p>
     </article>
   </div>
 </section>
@@ -179,23 +201,12 @@
 <section class="ahead" id="open" data-peak>
   <div class="wrap">
     <h2>Open problems I want to work on</h2>
-    <div class="problems">
-      <article>
-        <h3>Bounded agents</h3>
-        <p>Typed plans, per-tool permissions, human approval on high-risk actions, and a replayable trace for every run. AnomalEye has the typed plan. It does not yet have access control or an approval step.</p>
-      </article>
-      <article>
-        <h3>LLM judge reliability</h3>
-        <p>A judge score needs its own error bars: agreement with human labels, position bias, and variance across repeated runs. EvalPipe tests the difference between models but does not yet calibrate the judge.</p>
-      </article>
-      <article>
-        <h3>Relevance grading and abstention</h3>
-        <p>Grading each document with a serial LLM call adds latency and cost. A cross-encoder re-ranker with a calibrated cut-off could replace it, and decide when the system should decline to answer.</p>
-      </article>
-      <article>
-        <h3>Drift detection for deployed models</h3>
-        <p>Model outputs spike, drift and freeze much like sensors do. I want to apply multi-detector voting to evaluation scores, embedding drift and refusal rates in production.</p>
-      </article>
+    <div class="matrix" role="table" aria-label="Open problems">
+      <div class="mrow mhead" role="row"><span role="columnheader">Problem</span><span role="columnheader">What I have working</span><span role="columnheader">What is missing</span></div>
+      <div class="mrow" role="row"><h3 role="cell">Bounded agents</h3><p role="cell">Typed plans and deterministic tools, in AnomalEye</p><p role="cell">Per-tool permissions, human approval, replayable traces</p></div>
+      <div class="mrow" role="row"><h3 role="cell">LLM judge reliability</h3><p role="cell">Paired significance tests, in EvalPipe</p><p role="cell">Agreement with human labels, position bias, run-to-run variance</p></div>
+      <div class="mrow" role="row"><h3 role="cell">Knowing when to abstain</h3><p role="cell">Per-document grading and retry, in Semantic RAG Search</p><p role="cell">A calibrated re-ranker in place of serial LLM calls</p></div>
+      <div class="mrow" role="row"><h3 role="cell">Drift in deployed models</h3><p role="cell">Multi-detector voting on telemetry</p><p role="cell">The same voting on eval scores, embeddings and refusal rates</p></div>
     </div>
     <div class="role">
       <p><strong>Roles:</strong> AI engineer, ML engineer, applied research. Full-time from January 2027, remote, in India or with relocation.</p>
@@ -206,99 +217,81 @@
 
 <section class="sec wrap" id="publications" data-peak>
   <h2>Publications and patents</h2>
-  <ol class="pubs">
-    <li><h3>Non-Invasive Breath Analysis for Lung Cancer Screening Using CNN</h3><span>IEEE ROMA 2025</span><span class="soft">Accuracy 92.8%</span></li>
-    <li><h3>Enhancing CubeSat Performance with Affordable and Reliable Electrical Power Systems</h3><span>IEEE ROMA 2025</span><span></span></li>
-    <li><h3>CNN-Based Predictive Analytics Models for ERP-Supported E-commerce</h3><span>IEEE ICSCDS 2025</span><span class="soft">Accuracy 93%</span></li>
-    <li><h3>Fisherman Location Store, Updating, and Alert System Using Cloud AWS with Satellite</h3><span>IEEE ICESIC 2024</span><span></span></li>
-  </ol>
-  <p class="after"><a href="https://scholar.google.com/citations?user=zQdSRO0AAAAJ&amp;hl=en">Google Scholar</a></p>
-
-  <div class="split">
+  <div class="record">
     <div>
-      <h3>Patents</h3>
-      <p class="soft">Five published, one of them granted.</p>
-      <ul class="plain">
-        <li>Wearable underwater navigation and safety system with augmented reality and multi-modal data fusion</li>
-        <li>Blockchain architecture for electronic health records</li>
-        <li>IoT waste-gas sensor</li>
-        <li>Waste-indicator sensor</li>
-        <li>Airflow control system</li>
-      </ul>
+      <ol class="pubs">
+        <li><span>IEEE ROMA 2025</span><h3>Non-Invasive Breath Analysis for Lung Cancer Screening Using CNN</h3></li>
+        <li><span>IEEE ROMA 2025</span><h3>Enhancing CubeSat Performance with Affordable and Reliable Electrical Power Systems</h3></li>
+        <li><span>IEEE ICSCDS 2025</span><h3>CNN-Based Predictive Analytics Models for ERP-Supported E-commerce</h3></li>
+        <li><span>IEEE ICESIC 2024</span><h3>Fisherman Location Store, Updating, and Alert System Using Cloud AWS with Satellite</h3></li>
+      </ol>
+      <p class="after"><a href="https://scholar.google.com/citations?user=zQdSRO0AAAAJ&amp;hl=en">Google Scholar</a></p>
     </div>
-    <div>
-      <h3>Awards</h3>
-      <ul class="plain">
-        <li><strong>First prize, iHackMyPlace 2026</strong>, Société Générale Global Solution Centre’s hackathon. More than 200 participants from four campuses</li>
-        <li><strong>First place, 39th National Convention of Electrical Engineers, 2024</strong>, for vehicle distance estimation with YOLOv8. More than 85 entries</li>
-        <li>Amazon ML Summer School, top 3,000 of 134,000 applicants</li>
-        <li>Third place, JUC Research Awards, 2023</li>
-        <li>Speaker, G20 Youth Cabinet</li>
-      </ul>
+    <div class="wins">
+      <div><strong>1st</strong><p>iHackMyPlace 2026, Société Générale Global Solution Centre. 200+ participants, four campuses</p></div>
+      <div><strong>1st</strong><p>39th National Convention of Electrical Engineers, 2024. YOLOv8 distance estimation, 85+ entries</p></div>
+      <div><strong>2.2%</strong><p>Amazon ML Summer School, top 3,000 of 134,000 applicants</p></div>
+      <div><strong>3rd</strong><p>JUC Research Awards, 2023</p></div>
     </div>
+  </div>
+  <div class="patents">
+    <h3>Five patents <span class="soft">one granted</span></h3>
+    <ul>
+      <li>Wearable underwater navigation and safety with AR</li>
+      <li>Blockchain health records</li>
+      <li>IoT waste-gas sensor</li>
+      <li>Waste-indicator sensor</li>
+      <li>Airflow control system</li>
+    </ul>
   </div>
 </section>
 
 <section class="sec wrap" id="experience" data-peak>
   <h2>Experience</h2>
-
-  <article class="post">
-    <div>
+  <article class="tile t12 navy tango" id="tango">
+    <div class="tile-text">
       <h3>TangoEye.ai</h3>
-      <p>Data Engineer Intern</p>
-      <p class="soft">June to July 2026, Chennai</p>
+      <p class="sub">Data Engineer Intern, June to July 2026</p>
+      <ul>
+        <li>TangoOps, a role-gated console for migrations and audits across 6,321 stores</li>
+        <li>A five-phase manual fix turned into one idempotent AWS Glue job, with about 90% less effort per incident</li>
+        <li>Store discovery decoupled from migration with SQS</li>
+      </ul>
     </div>
-    <ul>
-      <li>Cut a production analytics query from 65 s to 0.77 s with byte-identical output, using aggregation pushdown and keyset pagination.</li>
-      <li>Built TangoOps, a role-gated console with audit logging that runs migration and audit workflows for 6,321 stores.</li>
-      <li>Replaced a five-phase manual fix for a YOLO/ReID version mismatch with one idempotent AWS Glue job, cutting engineer effort per incident by about 90%.</li>
-      <li>Decoupled store discovery from migration with SQS, removing repeated per-store S3 reads.</li>
-    </ul>
+    <div class="stage">
+      <p class="race-title">The same analytics query, before and after</p>
+      <div class="q"><span>Offset pagination</span><div class="bar"><i id="q-old"></i></div><output id="q-old-t">65 s</output></div>
+      <div class="q"><span>Aggregation pushdown, keyset pagination</span><div class="bar"><i id="q-new"></i></div><output id="q-new-t">0.77 s</output></div>
+      <button type="button" class="run" id="q-run">Run both at 10x speed</button>
+      <p class="note">84 times faster, with byte-identical output.</p>
+    </div>
   </article>
 
-  <article class="post">
-    <div>
-      <h3>ISRO, Satish Dhawan Space Centre</h3>
-      <p>Project Intern</p>
-      <p class="soft">June to July 2025, Sriharikota</p>
-    </div>
-    <ul>
-      <li>Built the telemetry tool shown above in Python, with a SQLite store and a Tkinter and Matplotlib interface.</li>
-      <li>Added Z-score, Isolation Forest and One-Class SVM detection, with severity grading and CSV export for post-flight review.</li>
-    </ul>
-  </article>
-
-  <article class="post">
-    <div>
+  <div class="trio">
+    <article>
+      <h3>ISRO</h3>
+      <p class="sub">Project Intern, Satish Dhawan Space Centre, June to July 2025</p>
+      <p>Telemetry comparison and anomaly detection for post-flight review, with severity grading and CSV export.</p>
+    </article>
+    <article>
       <h3>VIT Chennai</h3>
-      <p>B.Tech, Computer Science (AI and Robotics)</p>
-      <p class="soft">August 2023 to August 2027</p>
-    </div>
-    <div>
-      <p>CGPA 8.57 out of 10. Capstone, in a team of three: Saathi, an AI companion for fall and cognitive monitoring in older people living alone.</p>
-      <p style="margin-top:10px">Competitive chess: FIDE 1552, former national under-10 champion.</p>
-    </div>
-  </article>
+      <p class="sub">B.Tech, AI and Robotics, August 2023 to August 2027</p>
+      <p>CGPA 8.57. Capstone: Saathi, fall and cognitive monitoring for older people, in a team of three. Chess: FIDE 1552.</p>
+    </article>
+    <article>
+      <h3>Other projects</h3>
+      <p class="sub">Three more with live demos</p>
+      <p><a href="https://taskpilot-krt8.onrender.com">TaskPilot</a>, Q-learning cloud scheduler. <a href="https://perinbabuilds.github.io/Smart-Traffic-System/">LifeLane</a>, signal preemption for ambulances. <a href="https://blood-bank-finder.vercel.app/">BloodBank Finder</a>, donor matching.</p>
+    </article>
+  </div>
 
-  <article class="post">
-    <h3>Other projects</h3>
-    <ul>
-      <li>TaskPilot: Q-learning cloud scheduler for carbon, cost and latency. <a href="https://taskpilot-krt8.onrender.com">Demo</a> <a href="https://github.com/PerinbaBuilds/TaskPilot">Code</a></li>
-      <li>LifeLane: signal preemption for emergency vehicles from GPS and siren telemetry, in simulation. <a href="https://perinbabuilds.github.io/Smart-Traffic-System/">Demo</a> <a href="https://github.com/PerinbaBuilds/Smart-Traffic-System">Code</a></li>
-      <li>BloodBank Finder: real-time donor matching by blood type and distance. <a href="https://blood-bank-finder.vercel.app/">Demo</a> <a href="https://github.com/PerinbaBuilds/BloodBank-Finder">Code</a></li>
-    </ul>
-  </article>
-
-  <article class="post">
-    <h3>Stack</h3>
-    <dl class="skills">
-      <div><dt>LLMs and agents</dt><dd>LangGraph, tool calling, RAG, RAGAS, ChromaDB, LiveKit, Hugging Face</dd></div>
-      <div><dt>Machine learning</dt><dd>PyTorch, TensorFlow, scikit-learn, YOLOv8, sentence-transformers</dd></div>
-      <div><dt>Back end and data</dt><dd>FastAPI, Node.js, Kafka, Spark, OpenSearch, PostgreSQL, MySQL, MongoDB, SQLite</dd></div>
-      <div><dt>Cloud</dt><dd>AWS (Lambda, Glue, SQS, S3, EC2, IAM, CloudWatch), Docker, GitHub Actions</dd></div>
-      <div><dt>Languages</dt><dd>Python, SQL, JavaScript, Java, C++, C</dd></div>
-    </dl>
-  </article>
+  <dl class="kit">
+    <div><dt>LLMs</dt><dd>LangGraph, tool calling, RAGAS, ChromaDB, LiveKit</dd></div>
+    <div><dt>ML</dt><dd>PyTorch, TensorFlow, scikit-learn, YOLOv8</dd></div>
+    <div><dt>Data</dt><dd>Kafka, Spark, OpenSearch, PostgreSQL, MongoDB</dd></div>
+    <div><dt>Ship</dt><dd>FastAPI, Node.js, Docker, AWS, GitHub Actions</dd></div>
+    <div><dt>Code</dt><dd>Python, SQL, JavaScript, Java, C++</dd></div>
+  </dl>
 </section>
 
 </main>
@@ -318,6 +311,7 @@
 </footer>
 
 <script src="assets/recorder.js" defer></script>
+<script src="assets/systems.js" defer></script>
 <script src="assets/page-trace.js" defer></script>
 </body>
 </html>
