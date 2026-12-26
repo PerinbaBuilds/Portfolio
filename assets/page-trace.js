@@ -27,10 +27,10 @@
       for (const p of peaks) y -= 9.5 * Math.exp(-(((x - p) / 4.5) ** 2));
       d += (x ? "L" : "M") + x + " " + y.toFixed(1);
     }
-    make("path", { d, fill: "none", stroke: "#2f6367", "stroke-width": 1.4 }, svg);
+    make("path", { d, fill: "none", stroke: "#465169", "stroke-width": 1.4 }, svg);
     clip = make("rect", { x: 0, y: 0, width: 0, height: H }, make("clipPath", { id: "seen" }, make("defs", {}, svg)));
-    make("path", { d, fill: "none", stroke: "#8ff0cd", "stroke-width": 2, "clip-path": "url(#seen)" }, svg);
-    dots = peaks.map((x) => [x, make("circle", { cx: x, cy: 4.6, r: 3.4, fill: "#ff8a5c", opacity: 0 }, svg)]);
+    make("path", { d, fill: "none", stroke: "#ddb3a3", "stroke-width": 2, "clip-path": "url(#seen)" }, svg);
+    dots = peaks.map((x) => [x, make("circle", { cx: x, cy: 4.6, r: 3.4, fill: "#ff5f47", opacity: 0 }, svg)]);
     update();
   }
   function update() {

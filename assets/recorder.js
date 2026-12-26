@@ -177,18 +177,18 @@
     const cp = make("clipPath", { id: "sweep" }, defs);
     make("rect", { id: "sweep-r", x: 0, y: 0, width: W, height: H }, cp);
 
-    const grid = make("g", { stroke: "#2a5c60", "stroke-width": 1 }, svg);
+    const grid = make("g", { stroke: "#37435a", "stroke-width": 1 }, svg);
     for (let s = 0; s <= 120; s += small ? 10 : 5) { const x = box.l + (s / 119.5) * (box.r - box.l); if (x <= W) make("line", { x1: x, x2: x, y1: box.t, y2: box.b, opacity: s % 20 ? 0.55 : 1 }, grid); }
     for (let v = 0; v <= 1.13; v += 0.125) make("line", { x1: box.l, x2: box.r, y1: Y(v), y2: Y(v), opacity: Math.round(v * 8) % 4 ? 0.55 : 1 }, grid);
     for (let s = 0; s < 120; s += small ? 40 : 20) make("text", { x: box.l + (s / 119.5) * (box.r - box.l), y: box.b + 19, "text-anchor": s ? "middle" : "start" }, svg, s + " s");
 
     guide = make("g", {}, svg);
-    make("path", { d: line(NOMINAL.map((v) => v + LIMIT)), fill: "none", stroke: "#ff8a5c", "stroke-width": 1.2, "stroke-dasharray": "3 5" }, guide);
-    make("path", { d: line(NOMINAL.map((v) => v - LIMIT)), fill: "none", stroke: "#ff8a5c", "stroke-width": 1.2, "stroke-dasharray": "3 5" }, guide);
-    make("path", { d: line(NOMINAL), fill: "none", stroke: "#dcc67c", "stroke-width": 1.4, "stroke-dasharray": "9 6" }, guide);
+    make("path", { d: line(NOMINAL.map((v) => v + LIMIT)), fill: "none", stroke: "#ff5f47", "stroke-width": 1.2, "stroke-dasharray": "3 5" }, guide);
+    make("path", { d: line(NOMINAL.map((v) => v - LIMIT)), fill: "none", stroke: "#ff5f47", "stroke-width": 1.2, "stroke-dasharray": "3 5" }, guide);
+    make("path", { d: line(NOMINAL), fill: "none", stroke: "#8f9bb3", "stroke-width": 1.4, "stroke-dasharray": "9 6" }, guide);
 
     if (!small) {
-      const key = [["Measured", "#8ff0cd", "", 2.4], ["Nominal", "#dcc67c", "9 6", 1.6], ["Limits", "#ff8a5c", "3 5", 1.6]];
+      const key = [["Measured", "#ddb3a3", "", 2.4], ["Nominal", "#8f9bb3", "9 6", 1.6], ["Limits", "#ff5f47", "3 5", 1.6]];
       key.forEach(([t, c, dash, w], i) => {
         const ky = box.t + 12 + i * 25;
         make("line", { x1: 0, x2: 28, y1: ky, y2: ky, stroke: c, "stroke-width": w, "stroke-dasharray": dash }, i ? guide : svg);
@@ -197,7 +197,7 @@
     }
     detectors.forEach((d, i) => {
       const top = box.b + 30 + i * lane;
-      make("line", { x1: 0, x2: W, y1: top, y2: top, stroke: "#2f6367", "stroke-width": 1 }, svg);
+      make("line", { x1: 0, x2: W, y1: top, y2: top, stroke: "#465169", "stroke-width": 1 }, svg);
       make("text", { x: 0, y: top + 18 }, svg, d.name);
     });
     live = make("g", { "clip-path": "url(#sweep)" }, svg);
@@ -207,7 +207,7 @@
   function draw() {
     if (!live) return;
     live.textContent = "";
-    make("path", { d: line(y), fill: "none", stroke: "#8ff0cd", "stroke-width": 2, "stroke-linejoin": "round" }, live);
+    make("path", { d: line(y), fill: "none", stroke: "#ddb3a3", "stroke-width": 2, "stroke-linejoin": "round" }, live);
     guide.setAttribute("opacity", mode === "guess" ? 0 : 1);
     const sweep = svg.querySelector("#sweep-r");
     sweep.setAttribute("width", reveal >= 1 ? W : box.l + (box.r - box.l) * reveal);
@@ -219,12 +219,12 @@
     }
     for (const e of result.events) {
       const a = Math.max(0, e.start - 1), b = Math.min(N - 1, e.end + 1);
-      make("path", { d: line(y.slice(a, b + 1), a), fill: "none", stroke: "#ff8a5c", "stroke-width": 3.4, "stroke-linejoin": "round", "stroke-linecap": "round" }, live);
+      make("path", { d: line(y.slice(a, b + 1), a), fill: "none", stroke: "#ff5f47", "stroke-width": 3.4, "stroke-linejoin": "round", "stroke-linecap": "round" }, live);
     }
     let lastX = -99;
     for (const e of result.events) {
       const x = X(e.peak), py = Y(y[e.peak]), above = y[e.peak] >= NOMINAL[e.peak];
-      make("circle", { cx: x, cy: py, r: 6, fill: "#0d3338", stroke: "#ff8a5c", "stroke-width": 2.6 }, live);
+      make("circle", { cx: x, cy: py, r: 6, fill: "#1f2838", stroke: "#ff5f47", "stroke-width": 2.6 }, live);
       if (x - lastX < 62) continue;
       lastX = x;
       const beside = x < W - 70;
@@ -233,7 +233,7 @@
     const step = (box.r - box.l) / (N - 1);
     result.flags.forEach((f, k) => {
       const top = box.b + 30 + k * box.lane + (box.small ? 24 : 6);
-      f.forEach((on, i) => { if (on) make("rect", { x: X(i) - step / 2, y: top, width: Math.max(2, step - 0.6), height: box.small ? 11 : 14, fill: "#ff8a5c" }, live); });
+      f.forEach((on, i) => { if (on) make("rect", { x: X(i) - step / 2, y: top, width: Math.max(2, step - 0.6), height: box.small ? 11 : 14, fill: "#ff5f47" }, live); });
     });
   }
 
