@@ -36,7 +36,7 @@
     drift: { t: [7, null, 5.5], miss: 91, why: "Isolation Forest only splits inside the range it was trained on, so a smooth fault beyond that range scores like the edge of normal." },
     stuck: { t: [6.5, null, 4], miss: 100, why: "The same blind spot, now in every run. One-Class SVM is quickest but raises the most false alarms, so an event needs two votes." },
   };
-  const lanes = [...document.querySelectorAll("#race .lane")];
+  const lanes = [...document.querySelectorAll("#race .lane:not(.vote)")];
   let raceId = 0;
   const pickDelay = picker($("delay-pick"), (v) => {
     const d = delays[v], id = ++raceId, SPAN = 20;
@@ -95,14 +95,14 @@
     $("eval-note").textContent = sa === sb ? "The two runs have the same pass rate." : yes
       ? `The gap is ${(100 * Math.abs(b - a)).toFixed(1)} points. This difference is unlikely to be sampling noise.`
       : `You would need ${need.toLocaleString("en")} questions per run to detect this gap 80% of the time.`;
-    const box = $("ci"), W = Math.min(box.clientWidth, box.clientWidth / (box.clientWidth > 700 ? 1.35 : 1)), L = 82, X = (v) => L + v * (W - L - 8), s = svg(W, 150, `95 percent intervals for both models, ${n} questions each`);
+    const box = $("ci"), W = box.clientWidth, L = 82, X = (v) => L + v * (W - L - 8), s = svg(W, 150, `95 percent intervals for both models, ${n} questions each`);
     const ia = wilson(sa, n), ib = wilson(sb, n), lo = Math.max(ia[0], ib[0]), hi = Math.min(ia[1], ib[1]);
-    if (hi > lo) s.add("rect", { x: X(lo), y: 6, width: X(hi) - X(lo), height: 112, fill: "#2b364a" });
-    for (let v = 0; v <= 100; v += 25) { s.add("line", { x1: X(v / 100), x2: X(v / 100), y1: 6, y2: 118, stroke: "#3a465c" }); s.add("text", { x: X(v / 100), y: 139, "text-anchor": v === 100 ? "end" : "middle", fill: "#b3b5c0" }, v + "%"); }
-    [["Current", a, ia, 36, "#b3b5c0"], ["New", b, ib, 88, "#ddb3a3"]].forEach(([name, v, [l, h], y, c]) => {
-      s.add("text", { x: 0, y: y + 5, fill: "#f6efec" }, name);
-      s.add("path", { d: `M${X(l)} ${y}H${X(h)}M${X(l)} ${y - 9}V${y + 9}M${X(h)} ${y - 9}V${y + 9}`, stroke: c, "stroke-width": 3, fill: "none" });
-      s.add("circle", { cx: X(v), cy: y, r: 7, fill: c });
+    if (hi > lo) s.add("rect", { x: X(lo), y: 6, width: X(hi) - X(lo), height: 112, fill: "#f3e6df" });
+    for (let v = 0; v <= 100; v += 25) { s.add("line", { x1: X(v / 100), x2: X(v / 100), y1: 6, y2: 118, stroke: "#ddd3cd" }); s.add("text", { x: X(v / 100), y: 139, "text-anchor": v === 100 ? "end" : "middle", fill: "#5b6170" }, v + "%"); }
+    [["Current", a, ia, 36, "#8b90a0"], ["New", b, ib, 88, "#171e2b"]].forEach(([name, v, [l, h], y, c]) => {
+      s.add("text", { x: 0, y: y + 5, fill: "#171e2b" }, name);
+      s.add("path", { d: `M${X(l)} ${y}H${X(h)}M${X(l)} ${y - 9}V${y + 9}M${X(h)} ${y - 9}V${y + 9}`, stroke: c, "stroke-width": 2, fill: "none" });
+      s.add("circle", { cx: X(v), cy: y, r: 6, fill: c });
     });
     box.replaceChildren(s);
   }
@@ -138,7 +138,7 @@
     };
     step();
   });
-  once($("rag"), () => pickRag("retry"));
+  $("rag").addEventListener("toggle", () => { if ($("rag").open) pickRag("retry"); });
 
   // ---------- LeadSure ----------
   const stages = [...document.querySelectorAll("#chain > div")].map((d) => ({ name: d.querySelector("b").textContent, b: [...d.querySelectorAll("button")], down: [false, false] }));
@@ -180,7 +180,7 @@
         let v = 111024.41, p = `M${X(-6)} ${Y(0)}H${X(0)}V${Y(v)}`;
         out.forEach(([h, a]) => { p += `H${X(h)}`; v -= a; p += `V${Y(v)}`; });
         p += `H${X(74)}`;
-        s.add("path", { d: p + `V${Y(0)}Z`, fill: "#f0ddd5" }); s.add("path", { d: p, fill: "none", stroke: "#171e2b", "stroke-width": 2.5 });
+        s.add("path", { d: p + `V${Y(0)}Z`, fill: "#f0ddd5" }); s.add("path", { d: p, fill: "none", stroke: "#171e2b", "stroke-width": 1.5 });
         s.add("text", { x: 0, y: Y(111024) + 6, fill: "#171e2b" }, "$111k"); s.add("text", { x: 0, y: Y(0), fill: "#5b6170" }, "$0");
         [0, 24, 48, 72].forEach((h) => s.add("text", { x: X(h), y: 174, "text-anchor": h === 72 ? "end" : "middle", fill: "#5b6170" }, h + " h"));
         s.add("text", { x: X(50), y: Y(74000), "text-anchor": "middle", fill: "#b9301c" }, W < 420 ? "94% gone" : "94% gone in 72 hours");
@@ -191,10 +191,10 @@
       note: "20 customers flagged. This chain moved the money through five accounts in 13 hours, losing a little at each hop.",
       draw(s, W) {
         const ids = [1711, 1664, 1647, 1644, 1077], hop = [["$55.7k", "14:00"], ["$54.8k", "22:00"], ["$49.8k", "00:00"], ["$48.1k", "03:00"]];
-        const small = W < 460, r = small ? 22 : 29, X = (i) => r + 2 + (i / 4) * (W - 2 * r - 4), y = 84;
+        const small = W < 460, r = small ? 22 : 25, X = (i) => r + 2 + (i / 4) * (W - 2 * r - 4), y = 84;
         hop.forEach(([a, t], i) => {
           const x1 = X(i) + r, x2 = X(i + 1) - r, mid = (X(i) + X(i + 1)) / 2;
-          s.add("path", { d: `M${x1} ${y}H${x2 - 2}M${x2 - 9} ${y - 6}L${x2 - 1} ${y}L${x2 - 9} ${y + 6}`, stroke: "#b9301c", "stroke-width": 2.5, fill: "none" });
+          s.add("path", { d: `M${x1} ${y}H${x2 - 2}M${x2 - 9} ${y - 6}L${x2 - 1} ${y}L${x2 - 9} ${y + 6}`, stroke: "#b9301c", "stroke-width": 1.5, fill: "none" });
           s.add("text", { x: mid, y: y - r - 12, "text-anchor": "middle", fill: "#171e2b", style: small ? "font-size:12px" : "" }, a);
           s.add("text", { x: mid, y: y + r + 24, "text-anchor": "middle", fill: "#5b6170", style: small ? "font-size:12px" : "" }, t);
         });
@@ -204,7 +204,7 @@
   };
   let shown = "chain";
   const evidence = () => {
-    const full = $("evidence").clientWidth, c = cases[shown], W = full > 560 ? full / 1.22 : full, s = svg(W, 180, c.note);
+    const full = $("evidence").clientWidth, c = cases[shown], W = full, s = svg(W, 180, c.note);
     c.draw(s, W); $("evidence").replaceChildren(s);
   };
   const pickCase = picker($("asks"), (v) => {
@@ -231,7 +231,7 @@
     judge: { q: "When one model grades another, how far can you trust the grade?", from: "Starts from EvalPipe, which tests differences between runs but takes the judge at its word.",
       b: [["LLM judge", 1], ["Agreement with human labels", 0], ["Position bias check", 0], ["Variance across repeats", 0], ["Significance test", 1], ["CI gate", 1]] },
     abstain: { q: "When should a system say it does not know?", from: "Starts from Semantic RAG Search, which grades each post with a separate LLM call.",
-      b: [["Retrieval", 1], ["LLM relevance grade", 1], ["Rewrite and retry", 1], ["Cross-encoder re-ranker", 0], ["Calibrated cut-off", 0], ["Batched scoring", 0]] },
+      b: [["Retrieval", 1], ["LLM relevance grade", 1], ["Rewrite and retry", 1], ["Cross-encoder ranker", 0], ["Calibrated cut-off", 0], ["Batched scoring", 0]] },
     drift: { q: "Models spike, drift and freeze like sensors do. Who is watching?", from: "Starts from the detector at the top of this page.",
       b: [["Eval score stream", 0], ["Embedding drift", 0], ["Refusal rate", 0], ["Three detectors", 1], ["Two-of-three vote", 1], ["Alert with a reason", 1]] },
   };
@@ -244,11 +244,14 @@
     }));
   })("agents");
 
-  // ---------- chapters slide over each other when they fit on the screen ----------
-  const chapters = [...document.querySelectorAll(".ch")];
-  const pin = () => chapters.forEach((c) => c.classList.toggle("pin", !still && innerWidth > 900 && c.offsetHeight <= innerHeight - 78));
-  if (chapters.length) new ResizeObserver(pin).observe(document.documentElement);
-  addEventListener("resize", pin);
+  // ---------- project index: one open at a time, without the page jumping ----------
+  const systems = [...document.querySelectorAll("#systems details")];
+  systems.forEach((d) => d.querySelector("summary").addEventListener("click", (e) => {
+    e.preventDefault();
+    const top = d.getBoundingClientRect().top, open = !d.open;
+    systems.forEach((o) => { o.open = o === d && open; });
+    window.scrollBy({ top: d.getBoundingClientRect().top - top, behavior: "instant" });
+  }));
 
   // ---------- TangoEye query race ----------
   let qId = 0;
