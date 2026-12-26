@@ -169,7 +169,7 @@
     W = Math.max(300, Math.round(host.clientWidth));
     const small = W < 700;
     const plot = small ? 200 : 216, lane = small ? 40 : 26;
-    box = { l: small ? 0 : 138, r: W, t: 12, b: 12 + plot, lane, small };
+    box = { l: small ? 0 : 156, r: W, t: 12, b: 12 + plot, lane, small };
     H = box.b + 30 + lane * 3 + 2;
     host.textContent = "";
     svg = make("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Synthetic pressure trace against its nominal curve and limits, with the samples each detector flagged underneath." }, host);
@@ -177,18 +177,18 @@
     const cp = make("clipPath", { id: "sweep" }, defs);
     make("rect", { id: "sweep-r", x: 0, y: 0, width: W, height: H }, cp);
 
-    const grid = make("g", { stroke: "#b7d0bd", "stroke-width": 1 }, svg);
+    const grid = make("g", { stroke: "#2a5c60", "stroke-width": 1 }, svg);
     for (let s = 0; s <= 120; s += small ? 10 : 5) { const x = box.l + (s / 119.5) * (box.r - box.l); if (x <= W) make("line", { x1: x, x2: x, y1: box.t, y2: box.b, opacity: s % 20 ? 0.55 : 1 }, grid); }
     for (let v = 0; v <= 1.13; v += 0.125) make("line", { x1: box.l, x2: box.r, y1: Y(v), y2: Y(v), opacity: Math.round(v * 8) % 4 ? 0.55 : 1 }, grid);
     for (let s = 0; s < 120; s += small ? 40 : 20) make("text", { x: box.l + (s / 119.5) * (box.r - box.l), y: box.b + 19, "text-anchor": s ? "middle" : "start" }, svg, s + " s");
 
     guide = make("g", {}, svg);
-    make("path", { d: line(NOMINAL.map((v) => v + LIMIT)), fill: "none", stroke: "#c8202f", "stroke-width": 1.2, "stroke-dasharray": "3 5" }, guide);
-    make("path", { d: line(NOMINAL.map((v) => v - LIMIT)), fill: "none", stroke: "#c8202f", "stroke-width": 1.2, "stroke-dasharray": "3 5" }, guide);
-    make("path", { d: line(NOMINAL), fill: "none", stroke: "#9a5300", "stroke-width": 1.4, "stroke-dasharray": "9 6" }, guide);
+    make("path", { d: line(NOMINAL.map((v) => v + LIMIT)), fill: "none", stroke: "#ff8a5c", "stroke-width": 1.2, "stroke-dasharray": "3 5" }, guide);
+    make("path", { d: line(NOMINAL.map((v) => v - LIMIT)), fill: "none", stroke: "#ff8a5c", "stroke-width": 1.2, "stroke-dasharray": "3 5" }, guide);
+    make("path", { d: line(NOMINAL), fill: "none", stroke: "#dcc67c", "stroke-width": 1.4, "stroke-dasharray": "9 6" }, guide);
 
     if (!small) {
-      const key = [["Measured", "#1f43d8", "", 2.4], ["Nominal", "#9a5300", "9 6", 1.6], ["Limits", "#c8202f", "3 5", 1.6]];
+      const key = [["Measured", "#8ff0cd", "", 2.4], ["Nominal", "#dcc67c", "9 6", 1.6], ["Limits", "#ff8a5c", "3 5", 1.6]];
       key.forEach(([t, c, dash, w], i) => {
         const ky = box.t + 12 + i * 25;
         make("line", { x1: 0, x2: 28, y1: ky, y2: ky, stroke: c, "stroke-width": w, "stroke-dasharray": dash }, i ? guide : svg);
@@ -197,7 +197,7 @@
     }
     detectors.forEach((d, i) => {
       const top = box.b + 30 + i * lane;
-      make("line", { x1: 0, x2: W, y1: top, y2: top, stroke: "#8fae97", "stroke-width": 1 }, svg);
+      make("line", { x1: 0, x2: W, y1: top, y2: top, stroke: "#2f6367", "stroke-width": 1 }, svg);
       make("text", { x: 0, y: top + 18 }, svg, d.name);
     });
     live = make("g", { "clip-path": "url(#sweep)" }, svg);
@@ -207,24 +207,24 @@
   function draw() {
     if (!live) return;
     live.textContent = "";
-    make("path", { d: line(y), fill: "none", stroke: "#1f43d8", "stroke-width": 2, "stroke-linejoin": "round" }, live);
+    make("path", { d: line(y), fill: "none", stroke: "#8ff0cd", "stroke-width": 2, "stroke-linejoin": "round" }, live);
     guide.setAttribute("opacity", mode === "guess" ? 0 : 1);
     const sweep = svg.querySelector("#sweep-r");
     sweep.setAttribute("width", reveal >= 1 ? W : box.l + (box.r - box.l) * reveal);
     if (mode === "guess") return;
     if (mode === "shown" && guess >= 0) {
       const gx = X(guess), right = gx < W - 60;
-      make("line", { x1: gx, x2: gx, y1: box.t, y2: box.b, stroke: "#101b33", "stroke-width": 1.6 }, live);
+      make("line", { x1: gx, x2: gx, y1: box.t, y2: box.b, stroke: "#ffffff", "stroke-width": 1.6 }, live);
       make("text", { class: "t-you", x: gx + (right ? 7 : -7), y: box.b - 9, "text-anchor": right ? "start" : "end" }, live, "You");
     }
     for (const e of result.events) {
       const a = Math.max(0, e.start - 1), b = Math.min(N - 1, e.end + 1);
-      make("path", { d: line(y.slice(a, b + 1), a), fill: "none", stroke: "#c8202f", "stroke-width": 3.4, "stroke-linejoin": "round", "stroke-linecap": "round" }, live);
+      make("path", { d: line(y.slice(a, b + 1), a), fill: "none", stroke: "#ff8a5c", "stroke-width": 3.4, "stroke-linejoin": "round", "stroke-linecap": "round" }, live);
     }
     let lastX = -99;
     for (const e of result.events) {
       const x = X(e.peak), py = Y(y[e.peak]), above = y[e.peak] >= NOMINAL[e.peak];
-      make("circle", { cx: x, cy: py, r: 6, fill: "#fff", stroke: "#c8202f", "stroke-width": 2.6 }, live);
+      make("circle", { cx: x, cy: py, r: 6, fill: "#0d3338", stroke: "#ff8a5c", "stroke-width": 2.6 }, live);
       if (x - lastX < 62) continue;
       lastX = x;
       const beside = x < W - 70;
@@ -233,12 +233,12 @@
     const step = (box.r - box.l) / (N - 1);
     result.flags.forEach((f, k) => {
       const top = box.b + 30 + k * box.lane + (box.small ? 24 : 6);
-      f.forEach((on, i) => { if (on) make("rect", { x: X(i) - step / 2, y: top, width: Math.max(2, step - 0.6), height: box.small ? 11 : 14, fill: "#c8202f" }, live); });
+      f.forEach((on, i) => { if (on) make("rect", { x: X(i) - step / 2, y: top, width: Math.max(2, step - 0.6), height: box.small ? 11 : 14, fill: "#ff8a5c" }, live); });
     });
   }
 
   function speak() {
-    if (mode === "guess") { readout.textContent = `Run ${round + 1} of ${rounds.length}. Click the line where you think it goes wrong.`; return; }
+    if (mode === "guess") { readout.textContent = `Run ${round + 1} of ${rounds.length}. Click the trace where you think the fault is.`; return; }
     if (mode === "shown") return;
     const ev = result.events;
     if (!ev.length) { readout.textContent = "Nothing flagged. The trace is within normal variation."; return; }
@@ -294,12 +294,12 @@
     el("free").hidden = mode !== "free";
     el("reveal").hidden = mode !== "guess";
     el("next-run").hidden = mode !== "shown" || round === rounds.length - 1;
-    el("skip").textContent = round === rounds.length - 1 && mode === "shown" ? "Now break it yourself" : "Skip to the detector";
+    el("skip").textContent = round === rounds.length - 1 && mode === "shown" ? "Open the detector" : "Skip to the detector";
     el("skip").classList.toggle("go", round === rounds.length - 1 && mode === "shown");
     host.classList.toggle("guessing", mode === "guess");
     if (mode === "free") {
-      el("det").textContent = "The detectors from my ISRO project, live";
-      el("det-sub").textContent = "Drag the blue line or add a fault, and the strips underneath show which of the three methods notices. The signal is synthetic.";
+      el("det").textContent = "Three anomaly detectors, running live";
+      el("det-sub").textContent = "Drag the trace or inject a fault. Each strip shows the samples one method flags. These are the methods I used on launch telemetry at ISRO, on synthetic data.";
     }
   }
   function answer(i) {
@@ -310,9 +310,9 @@
     if (inside[1]) forestScore++;
     const missed = detectors.filter((_, k) => !inside[k]).map((d) => d.name);
     const when = `${(q.at * DT).toFixed(0)} s`;
-    let text = `${i < 0 ? "" : hit ? "You found it. " : "Not there. "}It was ${q.name}, starting at ${when}.`;
+    let text = `${i < 0 ? "" : hit ? "Correct. " : "Missed. "}It was ${q.name}, starting at ${when}.`;
     text += missed.length ? ` ${missed.join(" and ")} missed it.` : " All three detectors caught it.";
-    if (round === rounds.length - 1) text += ` Final score: you ${score} of ${rounds.length}, Isolation Forest ${forestScore} of ${rounds.length}. The reason is just below.`;
+    if (round === rounds.length - 1) text += ` Score: you ${score}/${rounds.length}, Isolation Forest ${forestScore}/${rounds.length}. The next section explains why.`;
     show("shown");
     readout.textContent = text;
     draw();

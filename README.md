@@ -37,4 +37,4 @@ Then open <http://localhost:8000>.
 
 GitHub Pages: Settings, Pages, deploy from the `main` branch, root folder. It also works on Vercel or Netlify with no configuration. If the address changes, update the `canonical` and `og:` tags in both pages.
 
-The typeface is [Anek Latin](https://github.com/EkType/Anek), used under the SIL Open Font License.
+Typefaces: [Anek Latin](https://github.com/EkType/Anek) and [Commit Mono](https://github.com/eigilnikolajsen/commit-mono), both under the SIL Open Font License.
