@@ -30,6 +30,14 @@
   };
   const onWidth = (el, fn) => { let w = 0; new ResizeObserver(() => { if (el.clientWidth && el.clientWidth !== w) { w = el.clientWidth; fn(); } }).observe(el); };
 
+  // ---------- coffee line in the introduction ----------
+  $("coffee-ask").querySelector("a").addEventListener("click", (e) => {
+    e.preventDefault();
+    $("coffee").classList.add("poured");
+    $("coffee-ask").hidden = true; $("coffee-where").hidden = false;
+    $("coffee-where").querySelector("a").focus({ preventScroll: true });
+  });
+
   // ---------- detection delay ----------
   const delays = {
     spike: { t: [0, 0, 0], why: "A spike is easy. All three methods flag its first sample." },
@@ -251,6 +259,12 @@
     const top = d.getBoundingClientRect().top, open = !d.open;
     systems.forEach((o) => { o.open = o === d && open; });
     window.scrollBy({ top: d.getBoundingClientRect().top - top, behavior: "instant" });
+  }));
+
+  // links to a project open it before the page scrolls there
+  document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener("click", () => {
+    const d = document.querySelector(a.getAttribute("href"));
+    if (systems.includes(d)) systems.forEach((o) => { o.open = o === d; });
   }));
 
   // ---------- TangoEye query race ----------

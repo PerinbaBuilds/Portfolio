@@ -1,4 +1,5 @@
 @font-face { font-family: "Anek Latin"; src: url("fonts/anek-latin.woff2") format("woff2"); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap; }
+@font-face { font-family: "Frank Ruhl Libre"; src: url("fonts/frank-ruhl-libre.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
 @font-face { font-family: "Commit Mono"; src: url("fonts/commit-mono.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 
 /* Two colours carry the page, ink navy and scallop. Red is kept for faults. */
@@ -18,6 +19,7 @@
   --link: #8c4635;
   --bad: #b9301c;
   --mono: "Commit Mono", ui-monospace, Menlo, Consolas, monospace;
+  --serif: "freight-display-pro", "Frank Ruhl Libre", Georgia, serif;
   --sans: "Anek Latin", system-ui, sans-serif;
   --gutter: clamp(20px, 5vw, 72px);
   --max: 1240px;
@@ -29,8 +31,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 100px; -webkit-text-size-adj
 body { margin: 0; background: var(--page); color: var(--ink); font: 400 18px/1.55 var(--sans); font-variant-numeric: lining-nums; }
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
-h1, h2, h3 { text-wrap: balance; font-weight: 620; }
-h2 { font-size: clamp(32px, 3.5vw, 48px); font-stretch: 106%; line-height: 1.05; letter-spacing: -.02em; }
+h1, h2, h3 { text-wrap: balance; font-family: var(--serif); font-weight: 700; word-spacing: .07em; }
+h2 { font-size: clamp(32px, 3.5vw, 48px); line-height: 1.05; letter-spacing: -.012em; }
 h3 { font-size: 25px; line-height: 1.2; letter-spacing: -.006em; }
 a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
@@ -62,18 +64,24 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* Introduction */
 .hello { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 408px); gap: 0 clamp(28px, 5vw, 80px); align-items: center; }
-.hello h1 { font-size: clamp(42px, 5vw, 70px); font-stretch: 104%; line-height: 1; letter-spacing: -.028em; margin-left: -.03em; }
+.hello h1 { font-size: clamp(44px, 5.4vw, 76px); line-height: 1; letter-spacing: -.012em; margin-left: -.02em; }
 .niche { font-size: clamp(21px, 1.95vw, 26px); line-height: 1.28; font-weight: 500; color: var(--scallop); margin-top: 12px; text-wrap: balance; }
 .bio { max-width: 38em; margin-top: 14px; line-height: 1.5; }
 .avail { font: 14.5px/1.55 var(--mono); color: var(--on-soft); margin-top: 14px; }
 .hello .actions { margin-top: 20px; }
+.coffee { display: flex; align-items: center; gap: 12px; margin-top: 20px; min-height: 28px; }
+.coffee svg { flex: none; fill: none; stroke: var(--scallop); stroke-width: 1.6; }
+.coffee .fill { fill: var(--scallop); stroke: none; transform: translateY(13px); transition: transform .5s cubic-bezier(.3, 0, .1, 1); }
+.coffee:hover .fill, .coffee:focus-within .fill { transform: translateY(8px); }
+.coffee.poured .fill { transform: translateY(3px); }
+.coffee a { color: var(--scallop); font-weight: 550; }
 .portrait img { display: block; width: 100%; height: auto; }
 
 /* Detector */
 .scope { padding-bottom: 44px; }
 .panel { background: var(--screen); border: 1px solid #3a465c; border-radius: 6px; padding: 24px clamp(16px, 2.2vw, 30px) 20px; }
 .panel-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 40px; }
-.panel h2 { font-size: clamp(23px, 2.2vw, 30px); margin-bottom: 5px; }
+.panel h2 { font-size: clamp(24px, 2.3vw, 32px); margin-bottom: 5px; }
 .panel-head p { max-width: 62ch; font-size: 17px; line-height: 1.42; color: #d5d2d6; }
 .tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .tools button { font: 550 16px/1.3 var(--sans); color: var(--on); background: transparent; border: 1px solid #66708a; border-radius: 3px; padding: 8px 13px 6px; cursor: pointer; }
@@ -92,7 +100,7 @@ a:hover { text-decoration-thickness: 2px; }
 .row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 28px clamp(32px, 5vw, 80px); padding-block: clamp(56px, 6.6vw, 92px); }
 .row + .row { padding-top: 0; }
 .row + .row::before { content: ""; grid-column: 1 / -1; height: 1px; background: var(--ink); margin-bottom: clamp(28px, 4.4vw, 60px); }
-.row > h2 { font-size: 27px; font-weight: 600; font-stretch: 100%; line-height: 1.16; letter-spacing: -.014em; max-width: 9em; }
+.row > h2 { font-size: 30px; line-height: 1.12; letter-spacing: -.008em; max-width: 9em; }
 .row > div { min-width: 0; }
 .row a { color: var(--ink); text-decoration-color: #a9958c; }
 .row a:hover { text-decoration-color: currentColor; }
@@ -131,7 +139,7 @@ svg text { font: 14px var(--mono); }
 .sys summary:focus-visible { outline-offset: -4px; border-radius: 15px; }
 .sys summary { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) 18px; gap: 6px 28px; align-items: baseline; padding: 23px var(--pad) 20px; cursor: pointer; list-style: none; transition: background-color .2s ease-out; }
 .sys summary::-webkit-details-marker { display: none; }
-.sys h3 { font-size: 27px; font-weight: 600; line-height: 1.16; letter-spacing: -.016em; }
+.sys h3 { font-size: 26px; line-height: 1.12; letter-spacing: -.006em; }
 .sys summary p { color: var(--soft); line-height: 1.42; text-wrap: balance; }
 .sys summary i { position: relative; width: 15px; height: 15px; align-self: center; }
 .sys summary i::before, .sys summary i::after { content: ""; position: absolute; background: var(--ink); left: 0; top: 7px; width: 15px; height: 1.5px; transition: transform .2s ease-out; }
@@ -208,13 +216,16 @@ svg text { font: 14px var(--mono); }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-top: 18px; color: var(--soft); font-size: 16px; }
 .legend i { display: inline-block; width: 18px; height: 11px; margin-right: 8px; background: #f3e2da; border: 1px solid var(--ink); }
 .legend .gap { background: none; border: 1px dashed #8f8a90; }
-.role { margin-top: 40px; max-width: 44em; }
-.role strong { font-weight: 600; }
+
+/* Roles */
+.roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px 36px; }
+.roles h3 { font-size: 24px; }
+.roles p { color: var(--soft); line-height: 1.42; margin-top: 6px; text-wrap: balance; }
 
 /* Publications, experience */
 .list { margin-top: -14px; }
 .list li { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 4px 28px; padding: 17px 0 14px; border-bottom: 1px solid var(--line); align-items: baseline; }
-.list h3 { font-size: 20px; font-weight: 500; line-height: 1.32; letter-spacing: -.004em; text-wrap: pretty; }
+.list h3 { font-size: 21px; font-weight: 600; line-height: 1.28; letter-spacing: 0; text-wrap: pretty; }
 .list span { color: var(--soft); text-align: right; }
 .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 56px; margin-top: 44px; }
 h4 { margin: 0 0 8px; font-size: 18px; font-weight: 600; }
@@ -223,7 +234,7 @@ h4 { margin: 0 0 8px; font-size: 18px; font-weight: 600; }
 .jobs article { padding: 22px 0 20px; border-bottom: 1px solid var(--line); }
 .jobs article:first-child { padding-top: 0; } .jobs article:last-child { border-bottom: 0; }
 .jobs header { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) 170px; gap: 2px 28px; align-items: baseline; }
-.jobs h3 { font-size: 23px; font-weight: 600; letter-spacing: -.012em; }
+.jobs h3 { font-size: 24px; letter-spacing: -.004em; }
 .jobs header span { color: var(--soft); text-align: right; }
 .jobs article > p { color: var(--soft); margin-top: 8px; max-width: 44em; }
 .q { display: grid; grid-template-columns: 250px minmax(0, 1fr) 72px; gap: 4px 20px; align-items: center; margin-top: 14px; }
@@ -261,7 +272,8 @@ h4 { margin: 0 0 8px; font-size: 18px; font-weight: 600; }
   .sys summary p { grid-column: 1; grid-row: 2; }
   .two, .cols, .jobs header, .list li { grid-template-columns: minmax(0, 1fr); }
   .jobs header span, .list span { text-align: left; }
-  .spec, .sliders { grid-template-columns: minmax(0, 1fr); }
+  .spec, .sliders, .roles { grid-template-columns: minmax(0, 1fr); }
+  .roles { gap: 24px; }
   .race-head { display: none; }
   .lane { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }
   .lane .track, .lane p { grid-column: 1 / -1; order: 3; }
