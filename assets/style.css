@@ -64,9 +64,10 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* Introduction */
 .hello { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 408px); gap: 0 clamp(28px, 5vw, 80px); align-items: center; }
+.hello > div:first-child { padding-block: 22px; }
 .hello h1 { font-size: clamp(44px, 5.4vw, 76px); line-height: 1; letter-spacing: -.012em; margin-left: -.02em; }
 .niche { font-size: clamp(21px, 1.95vw, 26px); line-height: 1.28; font-weight: 500; color: var(--scallop); margin-top: 12px; text-wrap: balance; }
-.bio { max-width: 38em; margin-top: 14px; line-height: 1.5; }
+.bio { max-width: 40em; text-wrap: pretty; margin-top: 14px; line-height: 1.5; }
 .avail { font: 14.5px/1.55 var(--mono); color: var(--on-soft); margin-top: 14px; }
 .hello .actions { margin-top: 20px; }
 .coffee { display: flex; align-items: center; gap: 12px; margin-top: 20px; min-height: 28px; }
@@ -75,6 +76,7 @@ a:hover { text-decoration-thickness: 2px; }
 .coffee:hover .fill, .coffee:focus-within .fill { transform: translateY(8px); }
 .coffee.poured .fill { transform: translateY(3px); }
 .coffee a { color: var(--scallop); font-weight: 550; }
+.portrait { align-self: end; }
 .portrait img { display: block; width: 100%; height: auto; }
 
 /* Detector */
@@ -290,6 +292,7 @@ h4 { margin: 0 0 8px; font-size: 18px; font-weight: 600; }
 }
 @media (max-width: 640px) {
   .hello { display: block; position: relative; padding-top: 14px; padding-bottom: 28px; }
+  .hello > div:first-child { padding-block: 0; }
   .hello h1 { max-width: 5.2em; padding-top: 16px; }
   .niche { margin-top: 30px; }
   .portrait { position: absolute; top: 6px; right: var(--gutter); width: 136px; height: 140px; overflow: hidden; }
