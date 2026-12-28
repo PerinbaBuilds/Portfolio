@@ -79,12 +79,14 @@
   book.addEventListener("click", (e) => { if (e.target === book) book.close(); });
   const tell = (text) => { said.textContent = text; said.scrollIntoView({ block: "nearest" }); };
   const invite = () => {
-    const f = form.elements, day = new Date(f.date.value + "T12:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-    const who = f.name.value.trim() + (f.org.value.trim() ? `, ${f.org.value.trim()}` : "");
+    const f = form.elements, name = f.name.value.trim(), org = f.org.value.trim(), zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const day = new Date(f.date.value + "T12:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    const hours = { morning: "9 am to 12 pm", afternoon: "12 to 5 pm", evening: "5 to 9 pm" }[f.time.value];
+    const away = /^Asia\/(Kolkata|Calcutta)$/.test(zone) ? "" : ` I am in the ${zone.replace(/_/g, " ")} time zone.`;
     return {
       to: "perinbaathiban@gmail.com",
-      subject: `Coffee ${f.place.value}: ${f.name.value.trim()}, ${day}`,
-      body: `Hi Perinba,\n\n${f.topic.value.trim()}\n\nWhere: ${f.place.value}\nWhen: ${day}, ${f.time.value} (India time)\nMy time zone: ${Intl.DateTimeFormat().resolvedOptions().timeZone}\n\n${who}`,
+      subject: `Coffee ${f.place.value} with ${name}`,
+      body: `Hi Perinba,\n\nI found your portfolio and would like to have a coffee with you ${f.place.value}.\n\nWhat I'd like to talk about:\n${f.topic.value.trim()}\n\nWould ${day} work for you, in the ${f.time.value} (${hours}, India time)?${away}\n\nThanks,\n${name}${org ? "\n" + org : ""}`,
     };
   };
   const send = {
