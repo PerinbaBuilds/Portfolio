@@ -51,20 +51,21 @@
   const onWidth = (el, fn) => { let w = 0; new ResizeObserver(() => { if (el.clientWidth && el.clientWidth !== w) { w = el.clientWidth; fn(); } }).observe(el); };
 
   // the header shows the initials until the big name has scrolled under it
-  new IntersectionObserver((e) => $("me").classList.toggle("named", !e[0].isIntersecting), { rootMargin: "-80px 0px 0px" }).observe(document.querySelector(".hello h1"));
+  if ($("me")) new IntersectionObserver((e) => $("me").classList.toggle("named", !e[0].isIntersecting), { rootMargin: "-80px 0px 0px" }).observe(document.querySelector(".hello h1"));
 
   // ---------- coffee line in the introduction ----------
   // the cup pours and empties: pressing it again brings the first line back
+  const mug = $("mug");
   const pour = (full, then) => {
     $("coffee").classList.toggle("poured", full);
     $("coffee").classList.toggle("drained", !full);
-    $("mug").setAttribute("aria-label", full ? "Empty the cup and go back" : "Pour a coffee");
+    if (mug) mug.setAttribute("aria-label", full ? "Empty the cup and go back" : "Pour a coffee");
     swap([$("coffee-text")], () => { $("coffee-ask").hidden = full; $("coffee-where").hidden = !full; }, then);
   };
   $("coffee-ask").querySelector("a").addEventListener("click", (e) => { e.preventDefault(); pour(true, () => $("coffee-where").querySelector("a").focus({ preventScroll: true })); });
   // once emptied it stays empty until the pointer or focus leaves and comes back
   ["pointerleave", "focusout"].forEach((t) => $("coffee").addEventListener(t, () => $("coffee").classList.remove("drained")));
-  $("mug").addEventListener("click", () => pour(!$("coffee").classList.contains("poured")));
+  if (mug) mug.addEventListener("click", () => pour(!$("coffee").classList.contains("poured")));
 
   // ---------- booking form: it writes the invite, the visitor sends it ----------
   const book = $("book"), form = $("book-form"), said = $("book-said");

@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="assets/pa-logo-180.png">
 <link rel="preload" href="assets/fonts/frank-ruhl-libre.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=08838e00">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Perinba Athiban","email":"mailto:perinbaathiban@gmail.com","jobTitle":"AI engineer","address":{"@type":"PostalAddress","addressLocality":"Chennai","addressCountry":"IN"},"affiliation":{"@type":"CollegeOrUniversity","name":"Vellore Institute of Technology, Chennai"},"knowsAbout":["LLM agents","Retrieval-augmented generation","LLM evaluation","Voice agents","Anomaly detection"],"sameAs":["https://github.com/PerinbaBuilds","https://www.linkedin.com/in/perinba-athiban","https://scholar.google.com/citations?user=zQdSRO0AAAAJ"]}
 </script>
@@ -78,10 +78,11 @@
         <button type="button" id="skip">Skip the game</button>
       </div>
       <div class="tools" id="free" hidden>
-        <button type="button" data-fault="spike">Add a spike</button>
-        <button type="button" data-fault="drift">Add a slow drift</button>
-        <button type="button" data-fault="stuck">Freeze the sensor</button>
+        <button type="button" data-fault="spike">Add spike</button>
+        <button type="button" data-fault="drift">Add drift</button>
+        <button type="button" data-fault="stuck">Freeze</button>
         <button type="button" data-fault="reset">Reset</button>
+        <button type="button" id="again" class="go">Play again</button>
       </div>
     </div>
     <div id="rec"></div>
@@ -353,8 +354,8 @@
   </form>
 </dialog>
 
-<script src="assets/recorder.js" defer></script>
-<script src="assets/systems.js" defer></script>
-<script src="assets/page-trace.js" defer></script>
+<script src="assets/recorder.js?v=adc8975a" defer></script>
+<script src="assets/systems.js?v=9ca57b25" defer></script>
+<script src="assets/page-trace.js?v=0994c51b" defer></script>
 </body>
 </html>

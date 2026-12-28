@@ -133,11 +133,14 @@
 
   // The page opens with three runs that each hide one fault. The visitor guesses
   // first, then the detectors show their answer. After that the chart is free to edit.
-  const rounds = [
-    { fault: "spike", at: 128, len: 4, seed: 11, size: -0.11, name: "a brief dip" },
-    { fault: "drift", at: 92, len: 46, seed: 31, name: "a slow drift" },
-    { fault: "stuck", at: 146, len: 40, seed: 11, name: "a frozen sensor, where the noise stops and the line goes flat" },
+  // Each set was checked with detect(): one event per round, and all three detectors catch only the brief dip or jump.
+  const dip = "a brief dip", jump = "a brief jump", slow = "a slow drift", flat = "a frozen sensor, where the noise stops and the line goes flat";
+  const games = [
+    [{ fault: "spike", at: 128, len: 4, seed: 11, size: -0.11, name: dip }, { fault: "drift", at: 92, len: 46, seed: 31, name: slow }, { fault: "stuck", at: 146, len: 40, seed: 11, name: flat }],
+    [{ fault: "stuck", at: 66, len: 40, seed: 41, name: flat }, { fault: "spike", at: 164, len: 4, seed: 41, size: 0.11, name: jump }, { fault: "drift", at: 64, len: 46, seed: 41, name: slow }],
+    [{ fault: "drift", at: 120, len: 46, seed: 41, name: slow }, { fault: "spike", at: 84, len: 4, seed: 42, size: -0.11, name: dip }, { fault: "stuck", at: 120, len: 40, seed: 54, name: flat }],
   ];
+  let game = 0, rounds = games[0];
   let mode = "guess", round = 0, guess = -1, score = 0, forestScore = 0;
   const load = () => {
     const q = rounds[round], run = noise(q.seed, N).map((v, i) => NOMINAL[i] + v);
@@ -298,6 +301,17 @@
   host.addEventListener("pointerup", stop);
   host.addEventListener("pointercancel", stop);
 
+  const intro = [document.getElementById("det").textContent, document.getElementById("det-sub").textContent];
+  const again = document.getElementById("again");
+  if (again) again.addEventListener("click", () => {
+    rounds = games[++game % games.length];
+    round = 0; guess = -1; score = 0; forestScore = 0;
+    y = load(); result = detect(y);
+    [document.getElementById("det").textContent, document.getElementById("det-sub").textContent] = intro;
+    show("guess");
+    [document.getElementById("det"), document.getElementById("det-sub"), document.getElementById("quiz")].forEach((e) => fade(e, 0, 1, 360));
+    play();
+  });
   document.querySelectorAll("[data-fault]").forEach((b) => b.addEventListener("click", () => {
     const f = b.dataset.fault, was = y.slice();
     reveal = 1; clearTimeout(timer);

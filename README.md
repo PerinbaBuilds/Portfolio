@@ -37,6 +37,6 @@ Then open <http://localhost:8000>.
 
 ## Deploy
 
-Live at <https://perinbaathiban.vercel.app>. Vercel publishes every push to `main`. If the address changes, update the `canonical` and `og:` tags in both pages.
+Live at <https://perinbaathiban.vercel.app>. Vercel publishes every push to `main`. After changing a style or script file, run `python3 scripts/stamp.py` so browsers fetch the new version. If the address changes, update the `canonical` and `og:` tags in both pages.
 
 Typefaces: [Frank Ruhl Libre](https://github.com/fontef/frankruhllibre), [Anek Latin](https://github.com/EkType/Anek) and [Commit Mono](https://github.com/eigilnikolajsen/commit-mono), all under the SIL Open Font License.
