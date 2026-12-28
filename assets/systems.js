@@ -377,6 +377,16 @@
     if (systems.includes(d)) systems.forEach((o) => { o.querySelector(".open").getAnimations().forEach((x) => x.cancel()); settle(o, o === d); });
   }));
 
+  // ---------- contact: on a computer the address opens Gmail, on a phone the mail app ----------
+  const mail = $("mail"), copy = $("copy-mail");
+  if (mail && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    mail.href = "https://mail.google.com/mail/?view=cm&fs=1&" + new URLSearchParams({ to: "perinbaathiban@gmail.com", su: "Hello from your portfolio" });
+    mail.target = "_blank"; mail.rel = "noopener";
+  }
+  if (copy) copy.addEventListener("click", () => navigator.clipboard.writeText("perinbaathiban@gmail.com").then(() => {
+    copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy"; }, 1800);
+  }, () => { copy.textContent = "Press Ctrl+C"; getSelection().selectAllChildren(mail); }));
+
   // ---------- TangoEye query race ----------
   let qId = 0;
   $("q-run").addEventListener("click", () => {
