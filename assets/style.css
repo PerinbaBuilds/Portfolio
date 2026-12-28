@@ -50,7 +50,11 @@ a:hover { text-decoration-thickness: 2px; }
 .top .wrap { display: flex; align-items: center; gap: 28px; min-height: 60px; }
 .top a { color: var(--on); text-decoration: none; font-size: 17px; }
 .top nav a:hover { color: var(--scallop); }
-.top .me { font-weight: 620; margin-right: auto; }
+.top .me { margin-right: auto; display: grid; align-items: center; font: 700 22px/1.2 var(--serif); word-spacing: .07em; white-space: nowrap; }
+.me span { grid-area: 1 / 1; transition: opacity .28s; }
+.me span:first-child { font-size: 28px; line-height: 1; letter-spacing: -.02em; }
+.me span:last-child, .me.named span:first-child { opacity: 0; }
+.me.named span:last-child { opacity: 1; }
 .top nav { display: flex; gap: 28px; }
 .sm { display: none; }
 #page-trace { height: 20px; }
@@ -72,7 +76,8 @@ a:hover { text-decoration-thickness: 2px; }
 .hello .actions { margin-top: 20px; }
 .keep { white-space: nowrap; }
 .coffee { display: flex; align-items: center; gap: 12px; margin-top: 20px; min-height: 28px; }
-.coffee svg { flex: none; fill: none; stroke: var(--scallop); stroke-width: 1.6; }
+#mug { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -8px -8px; padding: 0; background: none; border: 0; cursor: pointer; }
+.coffee svg { fill: none; stroke: var(--scallop); stroke-width: 1.6; }
 .coffee .fill { fill: var(--scallop); stroke: none; transform: translateY(13px); transition: transform .5s cubic-bezier(.3, 0, .1, 1); }
 .coffee:hover .fill, .coffee:focus-within .fill { transform: translateY(8px); }
 .coffee.poured .fill { transform: translateY(3px); }
@@ -339,6 +344,7 @@ svg text { font: 14px var(--mono); }
   .prob-q { min-height: 2.56em; }
   .lane.vote p { min-height: 5.8em; margin-top: 6px; }
   .readout { min-height: 7.5em; }
+  .send button { flex: 1 0 100%; }
   .book form { grid-template-columns: minmax(0, 1fr); padding: 20px 18px; gap: 14px; }
   .q { grid-template-columns: minmax(0, 1fr) 72px; } .q span { grid-column: 1 / -1; }
   .seg { gap: 0 20px; } .seg button { font-size: 17px; }
