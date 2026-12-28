@@ -70,6 +70,7 @@ a:hover { text-decoration-thickness: 2px; }
 .bio { max-width: 40em; text-wrap: pretty; margin-top: 14px; line-height: 1.5; }
 .avail { font: 14.5px/1.55 var(--mono); color: var(--on-soft); margin-top: 14px; }
 .hello .actions { margin-top: 20px; }
+.keep { white-space: nowrap; }
 .coffee { display: flex; align-items: center; gap: 12px; margin-top: 20px; min-height: 28px; }
 .coffee svg { flex: none; fill: none; stroke: var(--scallop); stroke-width: 1.6; }
 .coffee .fill { fill: var(--scallop); stroke: none; transform: translateY(13px); transition: transform .5s cubic-bezier(.3, 0, .1, 1); }
