@@ -37,6 +37,6 @@ Then open <http://localhost:8000>.
 
 ## Deploy
 
-GitHub Pages: Settings, Pages, deploy from the `main` branch, root folder. It also works on Vercel or Netlify with no configuration. If the address changes, update the `canonical` and `og:` tags in both pages.
+Live at <https://perinbaathiban.vercel.app>. Vercel publishes every push to `main`. If the address changes, update the `canonical` and `og:` tags in both pages.
 
 Typefaces: [Frank Ruhl Libre](https://github.com/fontef/frankruhllibre), [Anek Latin](https://github.com/EkType/Anek) and [Commit Mono](https://github.com/eigilnikolajsen/commit-mono), all under the SIL Open Font License.
