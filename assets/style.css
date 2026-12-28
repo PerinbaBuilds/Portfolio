@@ -55,7 +55,7 @@ a:hover { text-decoration-thickness: 2px; }
 .me span:first-child { font-size: 28px; line-height: 1; letter-spacing: -.02em; }
 .me span:last-child, .me.named span:first-child { opacity: 0; }
 .me.named span:last-child { opacity: 1; }
-.top nav { display: flex; gap: 28px; }
+.top nav { display: flex; gap: clamp(18px, 2.4vw, 28px); white-space: nowrap; }
 .sm { display: none; }
 #page-trace { height: 20px; }
 #page-trace svg { display: block; }
@@ -69,7 +69,7 @@ a:hover { text-decoration-thickness: 2px; }
 /* Introduction */
 .hello { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 372px); gap: 0 clamp(24px, 3vw, 40px); align-items: center; }
 .hello > div:first-child { padding-block: 22px; }
-.hello h1 { font-size: clamp(44px, 5.2vw, 72px); line-height: 1; letter-spacing: -.012em; margin-left: -.02em; }
+.hello h1 { font-size: clamp(42px, 4.4vw, 60px); line-height: 1; letter-spacing: -.012em; margin-left: -.02em; }
 .niche { font-size: clamp(21px, 1.9vw, 25px); line-height: 1.28; font-weight: 500; color: var(--scallop); margin-top: 12px; text-wrap: balance; }
 .bio { max-width: 40em; text-wrap: pretty; margin-top: 14px; line-height: 1.5; }
 .avail { font: 14.5px/1.55 var(--mono); color: var(--on-soft); margin-top: 14px; }
@@ -83,11 +83,11 @@ a:hover { text-decoration-thickness: 2px; }
 .coffee:has(:focus-visible):not(.drained, .poured) .fill { transform: translateY(8px); }
 .coffee.poured .fill { transform: translateY(3px); }
 .coffee a { color: var(--scallop); font-weight: 550; }
-.portrait { align-self: end; }
-.portrait img { display: block; width: 100%; height: auto; }
+.portrait { position: relative; align-self: stretch; margin-top: 28px; overflow: hidden; }
+.portrait img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
 
 /* Detector */
-.scope { padding-bottom: 44px; }
+.scope { margin-top: -1px; padding: 1px 0 44px; } /* overlap hides a hairline at 125% zoom */
 .panel { background: var(--screen); border: 1px solid #3a465c; border-radius: 6px; padding: 24px clamp(16px, 2.2vw, 30px) 20px; }
 .panel-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 24px; }
 .panel h2 { font-size: clamp(24px, 2.3vw, 32px); margin-bottom: 5px; }
@@ -356,10 +356,10 @@ svg text { font: 14px var(--mono); }
   .hello { display: block; position: relative; padding-top: 14px; padding-bottom: 28px; }
   .hello > div:first-child { padding-block: 0; }
   .hello h1 { max-width: 5.2em; padding-top: 16px; }
-  .niche { margin-top: 30px; text-wrap: wrap; }
+  .niche { margin-top: 44px; text-wrap: wrap; }
   .keep { display: block; }
-  .portrait { position: absolute; top: 6px; right: var(--gutter); width: 136px; height: 140px; overflow: hidden; }
-  .portrait img { width: 232px; max-width: none; margin-left: -66px; }
+  .portrait { position: absolute; top: 6px; right: var(--gutter); width: 136px; height: 140px; margin: 0; }
+  .portrait img { inset: auto auto -97px -53px; width: 206px; max-width: none; height: auto; }
   .scope > .wrap { padding-inline: 10px; }
 }
 @media (max-width: 385px) {
