@@ -62,7 +62,9 @@
     if (mug) mug.setAttribute("aria-label", full ? "Empty the cup and go back" : "Pour a coffee");
     swap([$("coffee-text")], () => { $("coffee-ask").hidden = full; $("coffee-where").hidden = !full; }, then);
   };
-  $("coffee-ask").querySelector("a").addEventListener("click", (e) => { e.preventDefault(); pour(true, () => $("coffee-where").querySelector("a").focus({ preventScroll: true })); });
+  // a press that slips a few pixels would start dragging the link and lose the click
+  document.querySelectorAll("a").forEach((a) => { a.draggable = false; });
+  $("coffee-ask").addEventListener("click", (e) => { e.preventDefault(); pour(true, () => $("coffee-where").querySelector("a").focus({ preventScroll: true })); });
   // once emptied it stays empty until the pointer or focus leaves and comes back
   ["pointerleave", "focusout"].forEach((t) => $("coffee").addEventListener(t, () => $("coffee").classList.remove("drained")));
   if (mug) mug.addEventListener("click", () => pour(!$("coffee").classList.contains("poured")));
