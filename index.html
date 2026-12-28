@@ -13,7 +13,9 @@
 <meta property="og:image" content="https://perinbabuilds.github.io/Portfolio/assets/share.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#171e2b">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/frank-ruhl-libre.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
@@ -55,8 +57,8 @@
       </div>
       <div class="coffee" id="coffee">
         <svg viewBox="0 0 28 24" width="28" height="24" aria-hidden="true"><defs><clipPath id="cup"><path d="M3 5h17v10a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z"/></clipPath></defs><g clip-path="url(#cup)"><rect class="fill" x="3" y="5" width="17" height="16"/></g><path d="M3 5h17v10a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM20 8h2a3.5 3.5 0 0 1 0 7h-2"/></svg>
-        <p id="coffee-ask">Good ideas and good coffee both go cold. <a href="mailto:perinbaathiban@gmail.com?subject=Coffee">You bring one, I’ll bring the other.</a></p>
-        <p id="coffee-where" hidden>Deal. <a href="mailto:perinbaathiban@gmail.com?subject=Coffee%20in%20Chennai">In Chennai</a> or <a href="mailto:perinbaathiban@gmail.com?subject=Coffee%20over%20a%20call">over a call</a>?</p>
+        <div id="coffee-text"><p id="coffee-ask">Good ideas and good coffee both go cold. <a href="mailto:perinbaathiban@gmail.com?subject=Coffee">You bring one, I’ll bring the other.</a></p>
+        <p id="coffee-where" hidden>Deal. <a href="mailto:perinbaathiban@gmail.com?subject=Coffee%20in%20Chennai" data-place="in Chennai" aria-haspopup="dialog">In Chennai</a> or <a href="mailto:perinbaathiban@gmail.com?subject=Coffee%20over%20a%20call" data-place="over a call" aria-haspopup="dialog">over a call</a>?</p></div>
       </div>
     </div>
     <div class="portrait"><img src="assets/perinba-athiban.webp" width="1050" height="1110" alt="Perinba Athiban in sunglasses and a dark blazer, with signal traces rising around his outline"></div>
@@ -67,18 +69,18 @@
   <div class="wrap"><div class="panel">
     <div class="panel-head">
       <div>
-        <h2 id="det">This telemetry run contains one fault. Can you find it?</h2>
-        <p id="det-sub">Click the trace where you think it is. Z-score, Isolation Forest and One-Class SVM then score the same run. Synthetic data, 240 samples at 2 Hz.</p>
+        <h2 id="det">One moment in this sensor reading is wrong. Can you spot it?</h2>
+        <p id="det-sub">This is a simulated pressure sensor, like the ones on a rocket test. Click where the line looks off, and three detectors will check your answer.</p>
       </div>
       <div class="tools" id="quiz">
-        <button type="button" id="next-run" class="go">Next run</button>
-        <button type="button" id="reveal">Show the fault</button>
-        <button type="button" id="skip">Skip to the detector</button>
+        <button type="button" id="next-run" class="go">Next round</button>
+        <button type="button" id="reveal">Show the answer</button>
+        <button type="button" id="skip">Skip the game</button>
       </div>
       <div class="tools" id="free" hidden>
-        <button type="button" data-fault="spike">Inject spike</button>
-        <button type="button" data-fault="drift">Inject drift</button>
-        <button type="button" data-fault="stuck">Freeze sensor</button>
+        <button type="button" data-fault="spike">Add a spike</button>
+        <button type="button" data-fault="drift">Add a slow drift</button>
+        <button type="button" data-fault="stuck">Freeze the sensor</button>
         <button type="button" data-fault="reset">Reset</button>
       </div>
     </div>
@@ -92,14 +94,14 @@
   <h2 id="fnd">Which detector sees it first?</h2>
   <div>
     <div class="seg" id="delay-pick" role="group" aria-label="Fault type">
-      <button type="button" data-v="spike">Spike</button><button type="button" data-v="drift">Slow drift</button><button type="button" data-v="stuck">Frozen sensor</button>
+      <button type="button" data-v="spike">Sudden spike</button><button type="button" data-v="drift">Slow drift</button><button type="button" data-v="stuck">Frozen sensor</button>
     </div>
     <div class="race" id="race">
-      <div class="race-head"><span>Median delay in seconds, 500 runs</span><span>False positives</span></div>
-      <div class="lane"><b>Z-score</b><div class="track"><i></i><em>7.0 s</em></div><span>0.3%</span></div>
-      <div class="lane"><b>Isolation Forest</b><div class="track"><i></i><em>missed in 91% of runs</em></div><span>0.3%</span></div>
-      <div class="lane"><b>One-Class SVM</b><div class="track"><i></i><em>5.5 s</em></div><span>2.2%</span></div>
-      <div class="lane vote"><b>Two of three</b><p id="delay-why" aria-live="polite">Isolation Forest only splits inside the range it was trained on, so a smooth fault beyond that range scores like the edge of normal.</p><span>0.34%</span></div>
+      <div class="race-head"><span>Time taken to notice, median of 500 runs</span><span>False alarms</span></div>
+      <div class="lane"><b>Z-score<small>Distance from average</small></b><div class="track"><i></i><em>7.0 s</em></div><span>0.3%</span></div>
+      <div class="lane"><b>Isolation Forest<small>How easily it stands out</small></b><div class="track"><i></i><em>missed in 91% of runs</em></div><span>0.3%</span></div>
+      <div class="lane"><b>One-Class SVM<small>Inside or outside normal</small></b><div class="track"><i></i><em>5.5 s</em></div><span>2.2%</span></div>
+      <div class="lane vote"><b>Two must agree<small>Used on this page</small></b><p id="delay-why" aria-live="polite">Isolation Forest only knows the range it was trained on, so a slow drift past that range still looks normal to it.</p><span>0.34%</span></div>
     </div>
     <p class="links"><a href="https://github.com/PerinbaBuilds/Portfolio/blob/main/experiments/fault-delay.js">Reproduce the experiment</a></p>
   </div>
@@ -111,23 +113,25 @@
       <details class="sys" id="eval" open>
         <summary><h3>EvalPipe</h3><p>Tells you whether a new prompt or model is better, or just lucky.</p><i aria-hidden="true"></i></summary>
         <div class="open">
-          <p class="verdict" id="verdict" aria-live="polite">Not significant. p = 0.171</p>
+          <p class="hint">Drag the sliders. When is the new model really better?</p>
+          <p class="verdict" id="verdict" aria-live="polite">Could just be luck. (p = 0.171)</p>
           <div id="ci"></div>
           <div class="sliders">
             <label>Current model <output id="o-a">52.5%</output><input type="range" id="r-a" min="5" max="95" step="0.5" value="52.5"></label>
             <label>New model <output id="o-b">67.5%</output><input type="range" id="r-b" min="5" max="95" step="0.5" value="67.5"></label>
-            <label>Questions per run <output id="o-n">40</output><input type="range" id="r-n" min="0" max="100" step="1" value="0"></label>
+            <label>Questions asked <output id="o-n">40</output><input type="range" id="r-n" min="0" max="100" step="1" value="0"></label>
           </div>
-          <p class="note" id="eval-note">You would need 167 questions per run to detect this gap 80% of the time.</p>
+          <p class="note" id="eval-note">Ask each model 167 questions to have an 80% chance of proving a gap this size.</p>
           <dl class="spec"><div><dt>Method</dt><dd>z-test, Welch’s t, Wilson, bootstrap</dd></div><div><dt>Checked</dt><dd>Matches SciPy to 1e-8</dd></div><div><dt>Ships as</dt><dd>Dashboard, CLI and CI gate</dd></div></dl>
           <p class="links"><a href="https://evalpipe.onrender.com">Demo</a><a href="https://github.com/PerinbaBuilds/AI-Evaluation-Pipeline">Code</a></p>
         </div>
       </details>
       <details class="sys" id="aml">
-        <summary><h3>AnomalEye</h3><p>Anti-money-laundering agent. The LLM plans and fixed rules make the call.</p><i aria-hidden="true"></i></summary>
+        <summary><h3>AnomalEye</h3><p>Spots money laundering. The LLM plans the search and fixed rules make the call.</p><i aria-hidden="true"></i></summary>
         <div class="open">
           <div class="two">
             <div class="asks" id="asks">
+              <p class="hint">Ask it something:</p>
               <button type="button" data-v="chain">Which customers are laundering money through layering?</button>
               <button type="button" data-v="drain">Is customer ID 1528 suspicious?</button>
               <button type="button" data-v="cash">Find structuring patterns in the last 30 days</button>
@@ -161,7 +165,7 @@
       <details class="sys" id="voice">
         <summary><h3>LeadSure</h3><p>Phone agent in English, Hindi and Tamil that keeps talking when a provider fails.</p><i aria-hidden="true"></i></summary>
         <div class="open">
-          <p class="hint">Click a provider to take it down.</p>
+          <p class="hint">Click a provider to switch it off. The call should survive.</p>
           <div class="chain" id="chain">
             <div><b>Speech to text</b><button type="button" aria-pressed="false">Deepgram Nova-3</button><button type="button" aria-pressed="false">Sarvam</button></div>
             <div><b>LLM</b><button type="button" aria-pressed="false">GPT-4.1 mini</button><button type="button" aria-pressed="false">GPT-4o mini</button></div>
@@ -173,12 +177,12 @@
         </div>
       </details>
       <details class="sys" id="trade">
-        <summary><h3>TradeWatch</h3><p>Flags spoofing, wash trades and bad prints as each trade arrives.</p><i aria-hidden="true"></i></summary>
+        <summary><h3>TradeWatch</h3><p>Catches suspicious trades as they happen, such as fake orders and self-trading.</p><i aria-hidden="true"></i></summary>
         <div class="open">
           <div class="seg" id="trade-pick" role="group" aria-label="Detectors running">
             <button type="button" data-v="rules">Rules only</button><button type="button" data-v="full">With Isolation Forest</button>
           </div>
-          <div class="nums"><p><strong id="lat">0.36 ms</strong>p99 latency per trade</p><p><strong id="thr">5,290</strong>trades per second, one core</p></div>
+          <div class="nums"><p><strong id="lat">0.36 ms</strong>to check a trade, 99% are faster</p><p><strong id="thr">5,290</strong>trades checked per second, on one core</p></div>
           <div class="bar"><i id="thr-bar"></i></div>
           <ul class="alerts" aria-label="Sample alerts">
             <li><b>BTC-USD</b>self-trade: account acct_023 is both buyer and seller</li>
@@ -257,8 +261,8 @@
       <p class="when">June to July 2026</p>
       <div>
         <p>Rebuilt a slow production query: 84 times faster, byte-identical output.</p>
-        <div class="q"><span>Offset pagination</span><div class="bar"><i id="q-old"></i></div><output id="q-old-t">65 s</output></div>
-        <div class="q"><span>Pushdown and keyset</span><div class="bar"><i id="q-new"></i></div><output id="q-new-t">0.77 s</output></div>
+        <div class="q"><span>Before<small>Offset pagination</small></span><div class="bar"><i id="q-old"></i></div><output id="q-old-t">65 s</output></div>
+        <div class="q"><span>After<small>Pushdown and keyset</small></span><div class="bar"><i id="q-new"></i></div><output id="q-new-t">0.77 s</output></div>
         <button type="button" class="run" id="q-run">Run both at 10x speed</button>
         <p>Built TangoOps, a role-gated console for migrations and audits across 6,321 stores, on AWS SQS, Lambda and Glue. Turned a five-phase manual fix into one idempotent job.</p>
       </div>
@@ -326,6 +330,29 @@
     <small>© 2026 Perinba Athiban, Chennai</small>
   </div>
 </footer>
+
+<dialog class="book" id="book" aria-labelledby="book-h">
+  <form id="book-form">
+    <header><h2 id="book-h">Book a coffee</h2><button type="button" id="book-close" aria-label="Close"></button></header>
+    <fieldset class="place">
+      <legend>Where</legend>
+      <label><input type="radio" name="place" value="in Chennai" required><span>In Chennai</span></label>
+      <label><input type="radio" name="place" value="over a call"><span>Over a call</span></label>
+    </fieldset>
+    <label>Your name<input type="text" name="name" autocomplete="name" maxlength="80" required></label>
+    <label>Company or role (optional)<input type="text" name="org" autocomplete="organization" maxlength="100"></label>
+    <label>Day<input type="date" name="date" required></label>
+    <label>Time in India (IST)<select name="time"><option value="morning">Morning, 9 to 12</option><option value="afternoon">Afternoon, 12 to 5</option><option value="evening">Evening, 5 to 9</option></select></label>
+    <label class="wide">What would you like to talk about?<textarea name="topic" rows="3" maxlength="600" required></textarea></label>
+    <div class="wide send">
+      <button class="primary" value="gmail">Send with Gmail</button>
+      <button value="outlook">Outlook</button>
+      <button value="app">Mail app</button>
+      <button value="copy">Copy</button>
+    </div>
+    <p class="wide" id="book-said" role="status"></p>
+  </form>
+</dialog>
 
 <script src="assets/recorder.js" defer></script>
 <script src="assets/systems.js" defer></script>

@@ -160,7 +160,9 @@
     parent.appendChild(e);
     return e;
   };
-  let W = 0, H = 0, box = null, svg = null, live = null, guide = null, reveal = 1;
+  let W = 0, H = 0, box = null, svg = null, live = null, guide = null, trace = null, marks = null, reveal = 1, moving = 0;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fade = (e, from, to, ms) => { if (e && !calm) e.animate({ opacity: [from, to] }, { duration: ms, easing: "ease-out", fill: "both" }); };
   const X = (i) => box.l + (i / (N - 1)) * (box.r - box.l);
   const Y = (v) => box.b - (v / TOP) * (box.b - box.t);
   const line = (vals, from = 0) => vals.map((v, i) => (i ? "L" : "M") + X(from + i).toFixed(1) + " " + Y(v).toFixed(1)).join("");
@@ -172,7 +174,7 @@
     box = { l: small ? 0 : 156, r: W, t: 12, b: 12 + plot, lane, small };
     H = box.b + 30 + lane * 3 + 2;
     host.textContent = "";
-    svg = make("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Synthetic pressure trace against its nominal curve and limits, with the samples each detector flagged underneath." }, host);
+    svg = make("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Simulated pressure reading against its expected curve and safe limits. Marks underneath show what each detector noticed." }, host);
     const defs = make("defs", {}, svg);
     const cp = make("clipPath", { id: "sweep" }, defs);
     make("rect", { id: "sweep-r", x: 0, y: 0, width: W, height: H }, cp);
@@ -182,13 +184,13 @@
     for (let v = 0; v <= 1.13; v += 0.125) make("line", { x1: box.l, x2: box.r, y1: Y(v), y2: Y(v), opacity: Math.round(v * 8) % 4 ? 0.55 : 1 }, grid);
     for (let s = 0; s < 120; s += small ? 40 : 20) make("text", { x: box.l + (s / 119.5) * (box.r - box.l), y: box.b + 19, "text-anchor": s ? "middle" : "start" }, svg, s + " s");
 
-    guide = make("g", {}, svg);
+    guide = make("g", { class: "guide" }, svg);
     make("path", { d: line(NOMINAL.map((v) => v + LIMIT)), fill: "none", stroke: "#ff5f47", "stroke-width": 1.2, "stroke-dasharray": "3 5" }, guide);
     make("path", { d: line(NOMINAL.map((v) => v - LIMIT)), fill: "none", stroke: "#ff5f47", "stroke-width": 1.2, "stroke-dasharray": "3 5" }, guide);
     make("path", { d: line(NOMINAL), fill: "none", stroke: "#8f9bb3", "stroke-width": 1.4, "stroke-dasharray": "9 6" }, guide);
 
     if (!small) {
-      const key = [["Measured", "#ddb3a3", "", 2.4], ["Nominal", "#8f9bb3", "9 6", 1.6], ["Limits", "#ff5f47", "3 5", 1.6]];
+      const key = [["Reading", "#ddb3a3", "", 2.4], ["Expected", "#8f9bb3", "9 6", 1.6], ["Safe limits", "#ff5f47", "3 5", 1.6]];
       key.forEach(([t, c, dash, w], i) => {
         const ky = box.t + 12 + i * 25;
         make("line", { x1: 0, x2: 28, y1: ky, y2: ky, stroke: c, "stroke-width": w, "stroke-dasharray": dash }, i ? guide : svg);
@@ -206,46 +208,64 @@
 
   function draw() {
     if (!live) return;
+    moving++;
     live.textContent = "";
-    make("path", { d: line(y), fill: "none", stroke: "#ddb3a3", "stroke-width": 2, "stroke-linejoin": "round" }, live);
-    guide.setAttribute("opacity", mode === "guess" ? 0 : 1);
+    trace = make("path", { d: line(y), fill: "none", stroke: "#ddb3a3", "stroke-width": 2, "stroke-linejoin": "round" }, live);
+    marks = make("g", {}, live);
+    guide.style.opacity = mode === "guess" ? 0 : 1;
     const sweep = svg.querySelector("#sweep-r");
     sweep.setAttribute("width", reveal >= 1 ? W : box.l + (box.r - box.l) * reveal);
     if (mode === "guess") return;
     if (mode === "shown" && guess >= 0) {
       const gx = X(guess), right = gx < W - 60;
-      make("line", { x1: gx, x2: gx, y1: box.t, y2: box.b, stroke: "#ffffff", "stroke-width": 1.6 }, live);
-      make("text", { class: "t-you", x: gx + (right ? 7 : -7), y: box.b - 9, "text-anchor": right ? "start" : "end" }, live, "You");
+      make("line", { x1: gx, x2: gx, y1: box.t, y2: box.b, stroke: "#ffffff", "stroke-width": 1.6 }, marks);
+      make("text", { class: "t-you", x: gx + (right ? 7 : -7), y: box.b - 9, "text-anchor": right ? "start" : "end" }, marks, "You");
     }
     for (const e of result.events) {
       const a = Math.max(0, e.start - 1), b = Math.min(N - 1, e.end + 1);
-      make("path", { d: line(y.slice(a, b + 1), a), fill: "none", stroke: "#ff5f47", "stroke-width": 3.4, "stroke-linejoin": "round", "stroke-linecap": "round" }, live);
+      make("path", { d: line(y.slice(a, b + 1), a), fill: "none", stroke: "#ff5f47", "stroke-width": 3.4, "stroke-linejoin": "round", "stroke-linecap": "round" }, marks);
     }
     let lastX = -99;
     for (const e of result.events) {
       const x = X(e.peak), py = Y(y[e.peak]), above = y[e.peak] >= NOMINAL[e.peak];
-      make("circle", { cx: x, cy: py, r: 6, fill: "#1f2838", stroke: "#ff5f47", "stroke-width": 2.6 }, live);
+      make("circle", { cx: x, cy: py, r: 6, fill: "#1f2838", stroke: "#ff5f47", "stroke-width": 2.6 }, marks);
       if (x - lastX < 62) continue;
       lastX = x;
       const beside = x < W - 70;
-      make("text", { class: "t-flag", x: x + (beside ? 13 : -13), y: Math.min(box.b - 6, Math.max(box.t + 14, above ? py : py + 10)), "text-anchor": beside ? "start" : "end" }, live, e.sigma.toFixed(1) + " σ");
+      make("text", { class: "t-flag", x: x + (beside ? 13 : -13), y: Math.min(box.b - 6, Math.max(box.t + 14, above ? py : py + 10)), "text-anchor": beside ? "start" : "end" }, marks, e.sigma.toFixed(1) + " σ");
     }
     const step = (box.r - box.l) / (N - 1);
     result.flags.forEach((f, k) => {
       const top = box.b + 30 + k * box.lane + (box.small ? 24 : 6);
-      f.forEach((on, i) => { if (on) make("rect", { x: X(i) - step / 2, y: top, width: Math.max(2, step - 0.6), height: box.small ? 11 : 14, fill: "#ff5f47" }, live); });
+      f.forEach((on, i) => { if (on) make("rect", { x: X(i) - step / 2, y: top, width: Math.max(2, step - 0.6), height: box.small ? 11 : 14, fill: "#ff5f47" }, marks); });
     });
   }
 
+  // the line bends from one reading to the next, then the detectors' marks fade in
+  function morph(from) {
+    if (calm || !trace) { draw(); speak(); return; }
+    const id = ++moving, to = y.slice(), t0 = performance.now(), MS = 560;
+    fade(marks, 1, 0, 160); fade(readout, 1, 0, 160);
+    guide.style.opacity = mode === "guess" ? 0 : 1;
+    const frame = (t) => {
+      if (id !== moving) return;
+      const p = Math.min(1, Math.max(0, (t - t0) / MS)), k = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      trace.setAttribute("d", line(to.map((v, i) => from[i] + (v - from[i]) * k)));
+      if (p < 1) { requestAnimationFrame(frame); return; }
+      draw(); fade(marks, 0, 1, 280); speak(); fade(readout, 0, 1, 280);
+    };
+    requestAnimationFrame(frame);
+  }
+
   function speak() {
-    if (mode === "guess") { readout.textContent = `Run ${round + 1} of ${rounds.length}. Click the trace where you think the fault is.`; return; }
+    if (mode === "guess") { readout.textContent = `Round ${round + 1} of ${rounds.length}. Click the line where it looks wrong.`; return; }
     if (mode === "shown") return;
     const ev = result.events;
-    if (!ev.length) { readout.textContent = "Nothing flagged. The trace is within normal variation."; return; }
+    if (!ev.length) { readout.textContent = result.flags.some((f) => f.some(Boolean)) ? "All clear. A mark from one detector alone is not enough: two must agree to raise an alarm." : "All clear. Small wobbles like these are normal."; return; }
     const top = ev.reduce((a, b) => (b.sigma > a.sigma ? b : a));
     const grade = top.sigma > 3 ? "critical" : top.sigma > 2 ? "high" : "warning";
     const span = top.end > top.start ? `${(top.start * DT).toFixed(1)} to ${(top.end * DT).toFixed(1)} s` : `${(top.peak * DT).toFixed(1)} s`;
-    readout.textContent = `${ev.length === 1 ? "1 event" : ev.length + " events"} flagged. ${ev.length === 1 ? "It runs" : "The largest runs"} ${span}, ${top.sigma.toFixed(1)} σ off nominal, ${grade}, caught by ${top.by === 3 ? "all three" : "two of three"} detectors.`;
+    readout.textContent = `${ev.length === 1 ? "Alarm raised. The reading goes wrong" : ev.length + " alarms raised. The biggest is"} at ${span}, ${top.sigma.toFixed(1)}σ away from expected (${grade}). ${top.by === 3 ? "All three" : "Two of the three"} detectors noticed.`;
   }
   let timer = 0;
   const update = () => { result = detect(y); draw(); clearTimeout(timer); timer = setTimeout(speak, 160); };
@@ -279,11 +299,11 @@
   host.addEventListener("pointercancel", stop);
 
   document.querySelectorAll("[data-fault]").forEach((b) => b.addEventListener("click", () => {
-    const f = b.dataset.fault;
-    reveal = 1;
+    const f = b.dataset.fault, was = y.slice();
+    reveal = 1; clearTimeout(timer);
     if (f === "reset") { y = base.slice(); used.spike = used.drift = used.stuck = 0; }
     else { faults[f](y, spots[f][used[f]++ % spots[f].length]); }
-    update();
+    result = detect(y); morph(was);
   }));
 
   // ---------- the three hidden faults ----------
@@ -294,12 +314,13 @@
     el("free").hidden = mode !== "free";
     el("reveal").hidden = mode !== "guess";
     el("next-run").hidden = mode !== "shown" || round === rounds.length - 1;
-    el("skip").textContent = round === rounds.length - 1 && mode === "shown" ? "Open the detector" : "Skip to the detector";
+    el("skip").textContent = round === rounds.length - 1 && mode === "shown" ? "Now try to break it" : "Skip the game";
     el("skip").classList.toggle("go", round === rounds.length - 1 && mode === "shown");
     host.classList.toggle("guessing", mode === "guess");
     if (mode === "free") {
-      el("det").textContent = "Three anomaly detectors, running live";
-      el("det-sub").textContent = "Drag the trace or inject a fault. Each strip shows the samples one method flags. These are the methods I used on launch telemetry at ISRO, on synthetic data.";
+      [el("det"), el("det-sub"), el("free")].forEach((e) => fade(e, 0, 1, 360));
+      el("det").textContent = "Your turn: break the sensor";
+      el("det-sub").textContent = "Drag the line, or press a button to fake a fault. A red mark means that detector noticed. I used these methods on launch telemetry at ISRO. This data is simulated.";
     }
   }
   function answer(i) {
@@ -315,7 +336,7 @@
     if (round === rounds.length - 1) text += ` Score: you ${score}/${rounds.length}, Isolation Forest ${forestScore}/${rounds.length}. The next section explains why.`;
     show("shown");
     readout.textContent = text;
-    draw();
+    draw(); fade(marks, 0, 1, 320); fade(readout, 0, 1, 320);
   }
   host.addEventListener("click", (ev) => {
     if (mode !== "guess" || reveal < 1) return;
@@ -325,8 +346,10 @@
   el("reveal").addEventListener("click", () => { reveal = 1; answer(-1); });
   el("next-run").addEventListener("click", () => { round++; guess = -1; y = load(); result = detect(y); show("guess"); play(); });
   el("skip").addEventListener("click", () => {
+    const was = y.slice();
     reveal = 1; guess = -1; y = base.slice(); faults.spike(y, 142); result = detect(y);
-    show("free"); draw(); speak();
+    svg.querySelector("#sweep-r").setAttribute("width", W);
+    show("free"); morph(was);
   });
 
   // ---------- start ----------

@@ -18,10 +18,30 @@
     e.add = (tag, attrs, text) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; e.appendChild(n); return n; };
     return e;
   };
+  // fade elements out, change them, fade them back in; a newer change cancels an older one
+  const fades = new WeakMap();
+  const swap = (els, change, then) => {
+    if (still) { change(); if (then) then(); return; }
+    const id = {}; els.forEach((e) => fades.set(e, id));
+    Promise.all(els.map((e) => e.animate({ opacity: [getComputedStyle(e).opacity, 0] }, { duration: 130, easing: "ease-in", fill: "forwards" }).finished)).then(() => {
+      if (els.some((e) => fades.get(e) !== id)) return;
+      change();
+      els.forEach((e) => { e.getAnimations().forEach((a) => { if (!(a instanceof CSSTransition)) a.cancel(); }); e.animate({ opacity: [0, 1] }, { duration: 240, easing: "ease-out" }); });
+      if (then) then();
+    }, () => {});
+  };
+  // tabs: the underline slides to the pressed one; fn(value, clicked)
   const picker = (box, fn) => {
     const buttons = [...box.querySelectorAll("button")];
-    const pick = (v) => { buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === v))); fn(v); };
-    buttons.forEach((b) => b.addEventListener("click", () => pick(b.dataset.v)));
+    const place = () => {
+      const b = buttons.find((x) => x.getAttribute("aria-pressed") === "true");
+      if (!b || !b.offsetWidth) return;
+      box.style.setProperty("--x", b.offsetLeft + "px"); box.style.setProperty("--y", b.offsetTop + b.offsetHeight + "px"); box.style.setProperty("--w", b.offsetWidth);
+      if (!box.classList.contains("placed")) { void box.offsetWidth; box.classList.add("placed"); }
+    };
+    const pick = (v, clicked = false) => { buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === v))); place(); fn(v, clicked); };
+    buttons.forEach((b) => b.addEventListener("click", () => { if (b.getAttribute("aria-pressed") !== "true" || box.id === "rag-pick" || box.id === "delay-pick") pick(b.dataset.v, true); }));
+    new ResizeObserver(place).observe(box); document.fonts.ready.then(place);
     return pick;
   };
   const once = (el, fn) => {
@@ -34,25 +54,66 @@
   $("coffee-ask").querySelector("a").addEventListener("click", (e) => {
     e.preventDefault();
     $("coffee").classList.add("poured");
-    $("coffee-ask").hidden = true; $("coffee-where").hidden = false;
-    $("coffee-where").querySelector("a").focus({ preventScroll: true });
+    swap([$("coffee-text")], () => { $("coffee-ask").hidden = true; $("coffee-where").hidden = false; }, () => $("coffee-where").querySelector("a").focus({ preventScroll: true }));
+  });
+
+  // ---------- booking form: it writes the invite, the visitor sends it ----------
+  const book = $("book"), form = $("book-form"), said = $("book-said");
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  $("coffee-where").querySelectorAll("a").forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    const day = new Date(); day.setDate(day.getDate() + 1); form.elements.date.min = iso(day);
+    form.elements.place.value = a.dataset.place; said.textContent = "";
+    book.showModal(); form.elements.name.focus();
+  }));
+  $("book-close").addEventListener("click", () => book.close());
+  book.addEventListener("click", (e) => { if (e.target === book) book.close(); });
+  const tell = (text) => { said.textContent = text; said.scrollIntoView({ block: "nearest" }); };
+  const invite = () => {
+    const f = form.elements, day = new Date(f.date.value + "T12:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    const who = f.name.value.trim() + (f.org.value.trim() ? `, ${f.org.value.trim()}` : "");
+    return {
+      to: "perinbaathiban@gmail.com",
+      subject: `Coffee ${f.place.value}: ${f.name.value.trim()}, ${day}`,
+      body: `Hi Perinba,\n\n${f.topic.value.trim()}\n\nWhere: ${f.place.value}\nWhen: ${day}, ${f.time.value} (India time)\nMy time zone: ${Intl.DateTimeFormat().resolvedOptions().timeZone}\n\n${who}`,
+    };
+  };
+  const send = {
+    gmail: (m) => ["https://mail.google.com/mail/?view=cm&fs=1&" + new URLSearchParams({ to: m.to, su: m.subject, body: m.body }), "Your invite is open in Gmail. Press Send there to book it."],
+    outlook: (m) => [`https://outlook.office.com/mail/deeplink/compose?to=${m.to}&subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`, "Your invite is open in Outlook. Press Send there to book it."],
+    app: (m) => [`mailto:${m.to}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`, "Your invite should open in your mail app. If nothing opens, use Gmail or copy it."],
+  };
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const how = e.submitter ? e.submitter.value : "gmail", m = invite();
+    if (how === "copy") {
+      navigator.clipboard.writeText(`To: ${m.to}\nSubject: ${m.subject}\n\n${m.body}`).then(() => { tell(`Copied. Paste it into an email to ${m.to}.`); }, () => { tell(`Copying was blocked. Please write to ${m.to}.`); });
+      return;
+    }
+    const [url, text] = send[how](m);
+    if (how === "app") location.href = url; else window.open(url, "_blank", "noopener");
+    tell(text);
   });
 
   // ---------- detection delay ----------
   const delays = {
-    spike: { t: [0, 0, 0], why: "A spike is easy. All three methods flag its first sample." },
-    drift: { t: [7, null, 5.5], miss: 91, why: "Isolation Forest only splits inside the range it was trained on, so a smooth fault beyond that range scores like the edge of normal." },
-    stuck: { t: [6.5, null, 4], miss: 100, why: "The same blind spot, now in every run. One-Class SVM is quickest but raises the most false alarms, so an event needs two votes." },
+    spike: { t: [0, 0, 0], why: "A sudden spike is easy. All three notice it straight away." },
+    drift: { t: [7, null, 5.5], miss: 91, why: "Isolation Forest only knows the range it was trained on, so a slow drift past that range still looks normal to it." },
+    stuck: { t: [6.5, null, 4], miss: 100, why: "The same blind spot, now every time. One-Class SVM is the quickest but raises the most false alarms, so two must agree." },
   };
   const lanes = [...document.querySelectorAll("#race .lane:not(.vote)")];
   let raceId = 0;
-  const pickDelay = picker($("delay-pick"), (v) => {
+  const pickDelay = picker($("delay-pick"), (v, clicked) => {
+    raceId++;
+    if (clicked) swap([$("delay-why"), ...lanes.map((l) => l.querySelector(".track"))], () => race(v)); else race(v);
+  });
+  function race(v) {
     const d = delays[v], id = ++raceId, SPAN = 20;
     $("delay-why").textContent = d.why;
     lanes.forEach((l, i) => {
       l.classList.toggle("miss", d.t[i] === null);
       l.querySelector(".track").classList.remove("done");
-      l.querySelector("em").textContent = d.t[i] === null ? `missed in ${d.miss}% of runs` : d.t[i] ? `${d.t[i].toFixed(1)} s` : "first sample";
+      l.querySelector("em").textContent = d.t[i] === null ? `missed in ${d.miss}% of runs` : d.t[i] ? `${d.t[i].toFixed(1)} s` : "instantly";
     });
     const paint = (now) => lanes.forEach((l, i) => {
       const end = d.t[i] === null ? SPAN : Math.max(0.25, d.t[i]), at = Math.min(now, end), bar = l.querySelector("i"), em = l.querySelector("em");
@@ -64,12 +125,13 @@
     const tick = (t) => {
       if (id !== raceId) return;
       t0 = t0 || t;
-      const now = ((t - t0) / 1800) * SPAN;
+      const now = ((t - t0) / 1400) * SPAN;
       paint(Math.min(SPAN, now));
       if (now < SPAN) requestAnimationFrame(tick);
     };
+    paint(0);
     requestAnimationFrame(tick);
-  });
+  }
   once($("race"), () => pickDelay("drift"));
 
   // ---------- EvalPipe ----------
@@ -98,11 +160,11 @@
     $("o-a").textContent = pct(a); $("o-b").textContent = pct(b); $("o-n").textContent = n.toLocaleString("en");
     const yes = p < 0.05;
     $("verdict").classList.toggle("yes", yes);
-    $("verdict").textContent = `${yes ? (b > a ? "Significantly better." : "Significantly worse.") : "Not significant."} p ${p < 0.001 ? "< 0.001" : "= " + p.toFixed(3)}`;
+    $("verdict").textContent = `${yes ? (b > a ? "Really better." : "Really worse.") : "Could just be luck."} (p ${p < 0.001 ? "< 0.001" : "= " + p.toFixed(3)})`;
     const need = sa === sb ? 0 : needed(a, b);
-    $("eval-note").textContent = sa === sb ? "The two runs have the same pass rate." : yes
-      ? `The gap is ${(100 * Math.abs(b - a)).toFixed(1)} points. This difference is unlikely to be sampling noise.`
-      : `You would need ${need.toLocaleString("en")} questions per run to detect this gap 80% of the time.`;
+    $("eval-note").textContent = sa === sb ? "Both models scored the same." : yes
+      ? `The gap is ${(100 * Math.abs(b - a)).toFixed(1)} points. With this many questions, that is unlikely to be chance.`
+      : `Ask each model ${need.toLocaleString("en")} questions to have an 80% chance of proving a gap this size.`;
     const box = $("ci"), W = box.clientWidth, L = 82, X = (v) => L + v * (W - L - 8), s = svg(W, 150, `95 percent intervals for both models, ${n} questions each`);
     const ia = wilson(sa, n), ib = wilson(sb, n), lo = Math.max(ia[0], ib[0]), hi = Math.min(ia[1], ib[1]);
     if (hi > lo) s.add("rect", { x: X(lo), y: 6, width: X(hi) - X(lo), height: 112, fill: "#f3e6df" });
@@ -130,10 +192,9 @@
     none: [...attempt(1, []), { on: "", loop: true, keep: true, say: "route: nothing passed, 1 of 2 attempts used" }, ...attempt(2, []), { on: "generate", keep: true, say: "generate: no answer. Asks for other keywords" }],
   };
   let ragTimer = 0;
-  const pickRag = picker($("rag-pick"), (v) => {
+  const pickRag = picker($("rag-pick"), (v, clicked) => {
     clearTimeout(ragTimer);
     const steps = scenarios[v], log = $("rag-log");
-    log.replaceChildren();
     let i = 0;
     const step = () => {
       const s = steps[i++];
@@ -141,10 +202,11 @@
       $("loop").classList.toggle("on", !!s.loop);
       if (!s.keep) docs.forEach((d, k) => { d.classList.toggle("seen", !!s.seen || !!s.pass); d.classList.toggle("pass", !!s.pass && s.pass.includes(k)); });
       const li = document.createElement("li"); li.textContent = s.say; log.appendChild(li);
+      if (!still) li.animate({ opacity: [0, 1] }, { duration: 240 });
       if (log.children.length > 6) log.firstChild.remove();
       if (i < steps.length) { if (still) step(); else ragTimer = setTimeout(step, 720); }
     };
-    step();
+    if (clicked) swap([log], () => log.replaceChildren(), step); else { log.replaceChildren(); step(); }
   });
   $("rag").addEventListener("toggle", () => { if ($("rag").open) pickRag("retry"); });
 
@@ -215,21 +277,24 @@
     const full = $("evidence").clientWidth, c = cases[shown], W = full, s = svg(W, 180, c.note);
     c.draw(s, W); $("evidence").replaceChildren(s);
   };
-  const pickCase = picker($("asks"), (v) => {
+  const pickCase = picker($("asks"), (v, clicked) => {
+    if (clicked) swap([$("evidence"), $("aml-note"), $("plan")], () => showCase(v)); else showCase(v);
+  });
+  function showCase(v) {
     shown = v;
     const c = cases[v];
     $("plan").replaceChildren(...c.plan.flatMap(([k, x]) => { const a = document.createElement("dt"), b = document.createElement("dd"); a.textContent = k; b.textContent = x; return [a, b]; }));
     $("aml-note").textContent = c.note;
     evidence();
-  });
+  }
   pickCase("chain");
   onWidth($("evidence"), evidence);
 
   // ---------- TradeWatch ----------
-  picker($("trade-pick"), (v) => {
-    const full = v === "full";
-    $("lat").textContent = full ? "10.5 ms" : "0.36 ms";
-    $("thr").textContent = full ? "151" : "5,290"; $("thr-bar").style.width = full ? "2.9%" : "100%";
+  picker($("trade-pick"), (v, clicked) => {
+    const full = v === "full", numbers = () => { $("lat").textContent = full ? "10.5 ms" : "0.36 ms"; $("thr").textContent = full ? "151" : "5,290"; };
+    if (clicked) swap([$("lat"), $("thr")], numbers); else numbers();
+    $("thr-bar").style.width = full ? "2.9%" : "100%";
   })("rules");
 
   // ---------- open problems ----------
@@ -243,28 +308,62 @@
     drift: { q: "Models spike, drift and freeze like sensors do. Who is watching?", from: "Starts from the detector at the top of this page.",
       b: [["Eval score stream", 0], ["Embedding drift", 0], ["Refusal rate", 0], ["Three detectors", 1], ["Two-of-three vote", 1], ["Alert with a reason", 1]] },
   };
-  picker($("prob-pick"), (v) => {
-    const p = problems[v];
-    $("prob-q").textContent = p.q; $("prob-from").textContent = p.from;
-    $("blocks").replaceChildren(...p.b.map(([name, built]) => {
-      const li = document.createElement("li"); li.textContent = name; li.classList.toggle("gap", !built);
-      li.setAttribute("aria-label", `${name}, ${built ? "built" : "not built yet"}`); return li;
-    }));
+  // the six boxes stay in place: each one recolours while its label changes
+  const boxes = Array.from({ length: 6 }, () => { const li = document.createElement("li"); li.appendChild(document.createElement("span")); return li; });
+  $("blocks").replaceChildren(...boxes);
+  picker($("prob-pick"), (v, clicked) => {
+    const p = problems[v], words = () => {
+      $("prob-q").textContent = p.q; $("prob-from").textContent = p.from;
+      boxes.forEach((li, i) => { li.firstChild.textContent = p.b[i][0]; li.setAttribute("aria-label", `${p.b[i][0]}, ${p.b[i][1] ? "built" : "not built yet"}`); });
+    };
+    boxes.forEach((li, i) => li.classList.toggle("gap", !p.b[i][1]));
+    if (clicked) swap([$("prob-q"), $("prob-from"), ...boxes.map((li) => li.firstChild)], words); else words();
   })("agents");
 
-  // ---------- project index: one open at a time, without the page jumping ----------
-  const systems = [...document.querySelectorAll("#systems details")];
+  // ---------- project index: one open at a time; the clicked row stays where it is ----------
+  const systems = [...document.querySelectorAll("#systems details")], root = document.documentElement;
+  const settle = (d, open) => { d.open = open; d.classList.remove("closing"); };
+  const slide = (d, open) => {
+    const body = d.querySelector(".open"), before = getComputedStyle(body);
+    const from = d.open ? { height: body.offsetHeight + "px", paddingTop: before.paddingTop, paddingBottom: before.paddingBottom, opacity: before.opacity } : { height: "0px", paddingTop: "0px", paddingBottom: "0px", opacity: 0 };
+    body.getAnimations().forEach((a) => a.cancel());
+    if (open) d.open = true;
+    d.classList.toggle("closing", !open);
+    const full = getComputedStyle(body);
+    const to = open ? { height: body.offsetHeight + "px", paddingTop: full.paddingTop, paddingBottom: full.paddingBottom, opacity: 1 } : { height: "0px", paddingTop: "0px", paddingBottom: "0px", opacity: 0 };
+    const a = body.animate([from, to], { duration: 340, easing: "cubic-bezier(.3, 0, .15, 1)" });
+    a.onfinish = () => settle(d, open);
+  };
+  let holding = 0;
+  const hold = (d) => {
+    const id = ++holding, y = () => d.getBoundingClientRect().top + scrollY, end = performance.now() + 420;
+    let was = y();
+    root.style.overflowAnchor = "none";
+    const frame = () => {
+      if (id !== holding) return;
+      const now = y();
+      if (Math.abs(now - was) >= 0.5) { window.scrollBy({ top: now - was, behavior: "instant" }); was = now; }
+      if (performance.now() < end) requestAnimationFrame(frame); else root.style.overflowAnchor = "";
+    };
+    requestAnimationFrame(frame);
+  };
   systems.forEach((d) => d.querySelector("summary").addEventListener("click", (e) => {
     e.preventDefault();
-    const top = d.getBoundingClientRect().top, open = !d.open;
-    systems.forEach((o) => { o.open = o === d && open; });
-    window.scrollBy({ top: d.getBoundingClientRect().top - top, behavior: "instant" });
+    const open = !d.open || d.classList.contains("closing");
+    if (still) {
+      const top = d.getBoundingClientRect().top;
+      systems.forEach((o) => settle(o, o === d && open));
+      window.scrollBy({ top: d.getBoundingClientRect().top - top, behavior: "instant" });
+      return;
+    }
+    hold(d);
+    systems.forEach((o) => { if (o === d) slide(o, open); else if (o.open && !o.classList.contains("closing")) slide(o, false); });
   }));
 
   // links to a project open it before the page scrolls there
   document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener("click", () => {
     const d = document.querySelector(a.getAttribute("href"));
-    if (systems.includes(d)) systems.forEach((o) => { o.open = o === d; });
+    if (systems.includes(d)) systems.forEach((o) => { o.querySelector(".open").getAnimations().forEach((x) => x.cancel()); settle(o, o === d); });
   }));
 
   // ---------- TangoEye query race ----------
