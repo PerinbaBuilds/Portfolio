@@ -307,10 +307,15 @@ svg text { font: 14px var(--mono); }
   .hello { display: block; position: relative; padding-top: 14px; padding-bottom: 28px; }
   .hello > div:first-child { padding-block: 0; }
   .hello h1 { max-width: 5.2em; padding-top: 16px; }
-  .niche { margin-top: 30px; }
+  .niche { margin-top: 30px; text-wrap: wrap; }
+  .keep { display: block; }
   .portrait { position: absolute; top: 6px; right: var(--gutter); width: 136px; height: 140px; overflow: hidden; }
   .portrait img { width: 232px; max-width: none; margin-left: -66px; }
   .scope > .wrap { padding-inline: 10px; }
+}
+@media (max-width: 385px) {
+  .top nav a { font-size: 14px; }
+  .niche { font-size: 18.5px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 @media print {
