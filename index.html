@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="assets/pa-logo-180.png">
 <link rel="preload" href="assets/fonts/frank-ruhl-libre.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=11505a71">
+<link rel="stylesheet" href="assets/style.css?v=250e1feb">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Perinba Athiban","email":"mailto:perinbaathiban@gmail.com","jobTitle":"AI engineer","address":{"@type":"PostalAddress","addressLocality":"Chennai","addressCountry":"IN"},"affiliation":{"@type":"CollegeOrUniversity","name":"Vellore Institute of Technology, Chennai"},"knowsAbout":["LLM agents","Retrieval-augmented generation","LLM evaluation","Voice agents","Anomaly detection"],"sameAs":["https://github.com/PerinbaBuilds","https://www.linkedin.com/in/perinba-athiban","https://scholar.google.com/citations?user=zQdSRO0AAAAJ"]}
 </script>
@@ -342,9 +342,30 @@
     </fieldset>
     <label>Your name<input type="text" name="name" autocomplete="name" maxlength="80" required></label>
     <label>Company or role (optional)<input type="text" name="org" autocomplete="organization" maxlength="100"></label>
-    <label>Day<input type="date" name="date" required></label>
-    <label>Time in India (IST)<select name="time"><option value="morning">Morning, 9 to 12</option><option value="afternoon">Afternoon, 12 to 5</option><option value="evening">Evening, 5 to 9</option></select></label>
-    <label class="wide">What would you like to talk about?<textarea name="topic" rows="3" maxlength="600" required></textarea></label>
+    <div class="slotcard" id="when" role="group" aria-label="Day and time">
+      <input type="hidden" name="date"><input type="hidden" name="time" value="17:00">
+      <div class="faces">
+        <button type="button" id="face-day" aria-pressed="true"><span>Day</span><b id="day-text">Pick a day</b></button>
+        <button type="button" id="face-time" aria-pressed="false"><span>Time in India</span><b id="time-text">5:00 pm</b></button>
+      </div>
+      <div class="face" id="face">
+        <div id="cal">
+          <div class="month"><button type="button" id="cal-back" aria-label="Previous month"></button><strong id="cal-title" aria-live="polite"></strong><button type="button" id="cal-next" aria-label="Next month"></button></div>
+          <div class="week" aria-hidden="true"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+          <div class="days" id="cal-days"></div>
+        </div>
+        <div id="clock" hidden>
+          <div id="dial" role="slider" tabindex="0" aria-label="Start time in India" aria-valuemin="0" aria-valuemax="23"></div>
+          <div class="lasts" role="radiogroup" aria-label="How long">
+            <label><input type="radio" name="mins" value="30" checked><span>30 min</span></label>
+            <label><input type="radio" name="mins" value="45"><span>45 min</span></label>
+            <label><input type="radio" name="mins" value="60"><span>1 hour</span></label>
+          </div>
+        </div>
+      </div>
+      <p id="when-note"></p>
+    </div>
+    <label class="topic">What would you like to talk about?<textarea name="topic" rows="3" maxlength="600" required></textarea></label>
     <div class="wide send">
       <button class="primary" value="gmail">Send with Gmail</button>
       <button value="outlook">Send with Outlook</button>
@@ -355,7 +376,7 @@
 </dialog>
 
 <script src="assets/recorder.js?v=adc8975a" defer></script>
-<script src="assets/systems.js?v=1cf52e64" defer></script>
+<script src="assets/systems.js?v=82aaa076" defer></script>
 <script src="assets/page-trace.js?v=0994c51b" defer></script>
 </body>
 </html>

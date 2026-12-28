@@ -70,9 +70,100 @@
   // ---------- booking form: it writes the invite, the visitor sends it ----------
   const book = $("book"), form = $("book-form"), said = $("book-said");
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+  // the calendar and the clock share one card. The clock covers 9 am to 9 pm in India, so each number is one hour of the day
+  const longDay = (v, o = { weekday: "long", day: "numeric", month: "long", year: "numeric" }) => new Date(v + "T12:00").toLocaleDateString("en-GB", o);
+  const clockText = (k) => { const m = 540 + k * 30, t = Math.floor(m / 60); return `${(t + 11) % 12 + 1}:${m % 60 ? "30" : "00"} ${t < 12 ? "am" : "pm"}`; };   // k counts half hours from 9 am
+  let slot = 16, month = null, turn = null, dial = null;
+  // the same moment on the visitor's own clock, or nothing when they are on India time
+  const localTime = () => {
+    const f = form.elements; if (!f.date.value) return "";
+    const at = new Date(`${f.date.value}T${f.time.value}:00+05:30`);
+    if (at.getTimezoneOffset() === -330) return "";
+    const there = iso(at) === f.date.value ? "" : " on " + at.toLocaleDateString("en-GB", { weekday: "long" });
+    return at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).toLowerCase() + there;
+  };
+  const note = () => { const t = localTime(); $("when-note").textContent = t ? `That is ${t} for you.` : ""; };
+  const showFace = (v, then) => {
+    const day = v === "day";
+    if ($("cal").hidden === !day) { if (then) then(); return; }
+    $("face-day").setAttribute("aria-pressed", String(day)); $("face-time").setAttribute("aria-pressed", String(!day));
+    swap([$("face")], () => { $("cal").hidden = !day; $("clock").hidden = day; }, then);
+  };
+  const ahead = (n) => { const t = new Date(); t.setDate(t.getDate() + 1); return (month.getFullYear() - t.getFullYear()) * 12 + month.getMonth() + n - t.getMonth(); };   // months from the first free day
+  const drawMonth = () => {
+    const first = new Date(); first.setDate(first.getDate() + 1); const from = iso(first), box = $("cal-days"), chosen = form.elements.date.value;
+    const start = new Date(month.getFullYear(), month.getMonth(), 1 - (month.getDay() + 6) % 7);
+    $("cal-title").textContent = month.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+    $("cal-back").disabled = ahead(0) <= 0; $("cal-next").disabled = ahead(0) >= 5;
+    box.textContent = "";
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), v = iso(d);
+      if (d < month) { box.appendChild(document.createElement("span")); continue; }
+      const b = document.createElement("button"); b.type = "button"; b.textContent = d.getDate(); b.dataset.v = v; b.disabled = v < from; b.tabIndex = -1; if (d.getMonth() !== month.getMonth()) b.className = "after";
+      b.setAttribute("aria-label", longDay(v)); b.setAttribute("aria-pressed", String(v === chosen)); box.appendChild(b);
+    }
+    const stop = box.querySelector('[aria-pressed="true"]') || box.querySelector("button:not(:disabled)"); if (stop) stop.tabIndex = 0;
+  };
+  const toMonth = (n, focus) => {
+    if (ahead(n) < 0 || ahead(n) > 5) return;
+    month = new Date(month.getFullYear(), month.getMonth() + n, 1);
+    swap([$("cal-days"), $("cal-title")], drawMonth, () => { const b = focus && $("cal-days").querySelector(`[data-v="${focus}"]`); if (b) b.focus(); });
+  };
+  const setDay = (v) => {
+    form.elements.date.value = v; $("day-text").textContent = longDay(v, { weekday: "short", day: "numeric", month: "short" });
+    $("cal-days").querySelectorAll("button").forEach((b) => { const on = b.dataset.v === v; b.setAttribute("aria-pressed", String(on)); b.tabIndex = on ? 0 : -1; });
+    if (said.textContent) said.textContent = "";
+    note();
+  };
+  const setSlot = (k) => {
+    slot = Math.max(0, Math.min(23, k));
+    const m = 540 + slot * 30, goal = (m / 2) % 360, mins = +form.elements.mins.value;
+    turn = turn === null ? goal : turn + ((goal - turn) % 360 + 540) % 360 - 180;                       // turn the short way round
+    form.elements.time.value = `${String(Math.floor(m / 60)).padStart(2, "0")}:${m % 60 ? "30" : "00"}`;
+    dial.hand.style.transform = `rotate(${turn}deg)`; dial.arc.style.strokeDasharray = `${mins / 2} 360`;
+    dial.half.textContent = m < 720 ? "am" : "pm"; dial.hand.classList.toggle("mid", m % 60 > 0);
+    dial.nums.forEach((n, i) => n.classList.toggle("on", i * 60 === m % 720));
+    $("time-text").textContent = clockText(slot);
+    $("dial").setAttribute("aria-valuenow", slot); $("dial").setAttribute("aria-valuetext", `${clockText(slot)}, for ${mins} minutes`);
+    note();
+  };
+  const openWhen = () => {
+    if (!$("when")) return;
+    if (!month) { month = new Date(); month.setDate(month.getDate() + 1); month = new Date(month.getFullYear(), month.getMonth(), 1); }
+    drawMonth(); setSlot(slot);
+  };
+  if ($("when")) {
+    const box = $("dial"), s = svg(240, 240, ""); s.removeAttribute("role"); s.removeAttribute("aria-label"); s.setAttribute("aria-hidden", "true");
+    s.add("circle", { cx: 120, cy: 120, r: 118, class: "plate" });
+    for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, r = i % 2 ? 108 : 105; s.add("line", { x1: 120 + 112 * Math.sin(a), y1: 120 - 112 * Math.cos(a), x2: 120 + r * Math.sin(a), y2: 120 - r * Math.cos(a), class: "tick" }); }
+    const hand = s.add("g", { class: "hand" }), put = (tag, attrs) => { const n = s.add(tag, attrs); hand.appendChild(n); return n; };
+    const arc = put("circle", { cx: 120, cy: 120, r: 112, pathLength: 360, class: "slot", transform: "rotate(-90 120 120)" });
+    put("line", { x1: 120, y1: 96, x2: 120, y2: 40, class: "arm" }); put("circle", { cx: 120, cy: 36, r: 19, class: "knob" });
+    const nums = [...Array(12)].map((_, i) => s.add("text", { x: 120 + 84 * Math.sin(i * Math.PI / 6), y: 126.5 - 84 * Math.cos(i * Math.PI / 6), "text-anchor": "middle" }, i || 12));
+    const half = s.add("text", { x: 120, y: 127, "text-anchor": "middle", class: "half" }, "pm");
+    box.appendChild(s); dial = { hand, arc, nums, half };
+    const read = (e) => { const r = box.getBoundingClientRect(), a = Math.atan2(e.clientX - r.left - r.width / 2, r.top + r.height / 2 - e.clientY) * 180 / Math.PI; return (Math.round((a + 360) / 15) + 6) % 24; };
+    box.addEventListener("pointerdown", (e) => { if (e.button) return; box.setPointerCapture(e.pointerId); setSlot(read(e)); });
+    box.addEventListener("pointermove", (e) => { if (box.hasPointerCapture(e.pointerId)) { box.classList.add("held"); const k = read(e); if (k !== slot) setSlot(k); } });
+    ["pointerup", "pointercancel"].forEach((t) => box.addEventListener(t, () => box.classList.remove("held")));
+    box.addEventListener("keydown", (e) => {
+      const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 2, PageDown: -2, Home: -24, End: 24 }[e.key];
+      if (step) { e.preventDefault(); setSlot(slot + step); }
+    });
+    form.querySelectorAll('[name="mins"]').forEach((r) => r.addEventListener("change", () => setSlot(slot)));
+    $("face-day").addEventListener("click", () => showFace("day")); $("face-time").addEventListener("click", () => showFace("time"));
+    $("cal-back").addEventListener("click", () => toMonth(-1)); $("cal-next").addEventListener("click", () => toMonth(1));
+    $("cal-days").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { setDay(b.dataset.v); showFace("time", () => box.focus({ preventScroll: true })); } });
+    $("cal-days").addEventListener("keydown", (e) => {
+      const b = e.target.closest("button"), step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 7, ArrowUp: -7 }[e.key]; if (!b || !step) return;
+      e.preventDefault(); const d = new Date(b.dataset.v + "T12:00"); d.setDate(d.getDate() + step); const v = iso(d), to = $("cal-days").querySelector(`[data-v="${v}"]`);
+      if (to) { if (!to.disabled) { b.tabIndex = -1; to.tabIndex = 0; to.focus(); } } else if (!$(step > 0 ? "cal-next" : "cal-back").disabled) toMonth(step > 0 ? 1 : -1, v);
+    });
+  }
   $("coffee-where").querySelectorAll("a").forEach((a) => a.addEventListener("click", (e) => {
     e.preventDefault();
-    const day = new Date(); day.setDate(day.getDate() + 1); form.elements.date.min = iso(day);
+    openWhen();
     form.elements.place.value = a.dataset.place; said.textContent = "";
     book.showModal(); form.elements.name.focus();
   }));
@@ -81,13 +172,12 @@
   const tell = (text) => { said.textContent = text; said.scrollIntoView({ block: "nearest" }); };
   const invite = () => {
     const f = form.elements, name = f.name.value.trim(), org = f.org.value.trim(), zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const day = new Date(f.date.value + "T12:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-    const hours = { morning: "9 am to 12 pm", afternoon: "12 to 5 pm", evening: "5 to 9 pm" }[f.time.value];
-    const away = /^Asia\/(Kolkata|Calcutta)$/.test(zone) ? "" : ` I am in the ${zone.replace(/_/g, " ")} time zone.`;
+    const day = longDay(f.date.value), mine = localTime();
+    const away = mine ? ` That is ${mine} for me (${zone.replace(/_/g, " ")}).` : "";
     return {
       to: "perinbaathiban@gmail.com",
       subject: `Coffee ${f.place.value} with ${name}`,
-      body: `Hi Perinba,\n\nI found your portfolio and would like to have a coffee with you ${f.place.value}.\n\nWhat I'd like to talk about:\n${f.topic.value.trim()}\n\nWould ${day} work for you, in the ${f.time.value} (${hours}, India time)?${away}\n\nThanks,\n${name}${org ? "\n" + org : ""}`,
+      body: `Hi Perinba,\n\nI found your portfolio and would like to have a coffee with you ${f.place.value}.\n\nWhat I'd like to talk about:\n${f.topic.value.trim()}\n\nWould ${day} at ${clockText(slot)} India time work for you, for ${f.mins.value === "60" ? "an hour" : f.mins.value + " minutes"}?${away}\n\nThanks,\n${name}${org ? "\n" + org : ""}`,
     };
   };
   const send = {
@@ -96,6 +186,7 @@
   };
   form.addEventListener("submit", (e) => {
     e.preventDefault();
+    if (!form.elements.date.value) { showFace("day"); tell("Pick a day first."); return; }
     const how = e.submitter ? e.submitter.value : "gmail", m = invite();
     if (how === "copy") {
       navigator.clipboard.writeText(`To: ${m.to}\nSubject: ${m.subject}\n\n${m.body}`).then(() => { tell(`Message copied. Paste it into any email and send it to ${m.to}.`); }, () => { tell(`Copying was blocked. Please write to ${m.to}.`); });
