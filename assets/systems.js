@@ -81,17 +81,16 @@
   const send = {
     gmail: (m) => ["https://mail.google.com/mail/?view=cm&fs=1&" + new URLSearchParams({ to: m.to, su: m.subject, body: m.body }), "Your invite is open in Gmail. Press Send there to book it."],
     outlook: (m) => [`https://outlook.office.com/mail/deeplink/compose?to=${m.to}&subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`, "Your invite is open in Outlook. Press Send there to book it."],
-    app: (m) => [`mailto:${m.to}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`, "Your invite should open in your mail app. If nothing opens, use Gmail or copy it."],
   };
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const how = e.submitter ? e.submitter.value : "gmail", m = invite();
     if (how === "copy") {
-      navigator.clipboard.writeText(`To: ${m.to}\nSubject: ${m.subject}\n\n${m.body}`).then(() => { tell(`Copied. Paste it into an email to ${m.to}.`); }, () => { tell(`Copying was blocked. Please write to ${m.to}.`); });
+      navigator.clipboard.writeText(`To: ${m.to}\nSubject: ${m.subject}\n\n${m.body}`).then(() => { tell(`Message copied. Paste it into any email and send it to ${m.to}.`); }, () => { tell(`Copying was blocked. Please write to ${m.to}.`); });
       return;
     }
     const [url, text] = send[how](m);
-    if (how === "app") location.href = url; else window.open(url, "_blank", "noopener");
+    window.open(url, "_blank", "noopener");
     tell(text);
   });
 
