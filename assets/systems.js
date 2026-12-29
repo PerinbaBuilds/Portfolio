@@ -5,7 +5,7 @@
  *   eval    two-proportion z-test and Wilson intervals, as in EvalPipe
  *   rag     the routing rule from rag/graph.py in Semantic RAG Search
  *   aml     plans and evidence recorded from AnomalEye on its synthetic dataset, offline planner
- *   trade   output of `tradewatch bench`
+ *   trade   output of `tradewatch bench`; precision from `tradewatch evaluate`, with the forest off and on
  */
 (() => {
   "use strict";
@@ -396,8 +396,12 @@
 
   // ---------- TradeWatch ----------
   picker($("trade-pick"), (v, clicked) => {
-    const full = v === "full", numbers = () => { $("lat").textContent = full ? "10.5 ms" : "0.36 ms"; $("thr").textContent = full ? "151" : "5,290"; };
-    if (clicked) swap([$("lat"), $("thr")], numbers); else numbers();
+    const full = v === "full", numbers = () => { $("lat").textContent = full ? "10.5 ms" : "0.36 ms"; $("thr").textContent = full ? "151" : "5,290";
+      if ($("trade-why")) {
+        $("trade-prec").textContent = full ? "0.67" : "0.69";
+        $("trade-why").textContent = full ? "A model of 100 decision trees also scores every trade, so each check takes longer." : "A few quick calculations per trade, so it keeps up with a busy market.";
+      } };
+    if (clicked) swap([$("lat"), $("thr"), $("trade-why"), $("trade-prec")].filter(Boolean), numbers); else numbers();
     $("thr-bar").style.width = full ? "2.9%" : "100%";
   })("rules");
 

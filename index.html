@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="assets/pa-logo-180.png">
 <link rel="preload" href="assets/fonts/frank-ruhl-libre.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=47884d9d">
+<link rel="stylesheet" href="assets/style.css?v=061ea33a">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Perinba Athiban","email":"mailto:perinbaathiban@gmail.com","jobTitle":"AI engineer","address":{"@type":"PostalAddress","addressLocality":"Chennai","addressCountry":"IN"},"affiliation":{"@type":"CollegeOrUniversity","name":"Vellore Institute of Technology, Chennai"},"knowsAbout":["LLM agents","Retrieval-augmented generation","LLM evaluation","Voice agents","Anomaly detection"],"sameAs":["https://github.com/PerinbaBuilds","https://www.linkedin.com/in/perinba-athiban","https://scholar.google.com/citations?user=zQdSRO0AAAAJ"]}
 </script>
@@ -185,12 +185,13 @@
           </div>
           <div class="nums"><p><strong id="lat">0.36 ms</strong>to check a trade, 99% are faster</p><p><strong id="thr">5,290</strong>trades checked per second, on one core</p></div>
           <div class="bar"><i id="thr-bar"></i></div>
+          <p id="trade-why" class="why"></p>
           <ul class="alerts" aria-label="Sample alerts">
             <li><b>BTC-USD</b>self-trade: account acct_023 is both buyer and seller</li>
             <li><b>ETH-USD</b>quantity 11604.14 is 30.8x median size</li>
             <li><b>MSFT</b>one-sided burst: 15 buy vs 2 opposite in 3s</li>
           </ul>
-          <dl class="spec"><div><dt>Recall</dt><dd>0.96 of planted episodes</dd></div><div><dt>Precision</dt><dd>0.67</dd></div><div><dt>Scale</dt><dd>Kafka in, Spark for backtests</dd></div></dl>
+          <dl class="spec"><div><dt>Recall</dt><dd>0.96 of planted episodes</dd></div><div><dt>Precision</dt><dd id="trade-prec">0.69</dd></div><div><dt>Scale</dt><dd>Kafka in, Spark for backtests</dd></div></dl>
           <p class="links"><a href="https://github.com/PerinbaBuilds/TradeWatch" target="_blank" rel="noopener">Code</a></p>
         </div>
       </details>
@@ -232,11 +233,11 @@
       <div>
         <h3>Patents and designs</h3><p>Four published applications, one granted design</p>
         <ul>
-          <li>Wearable underwater navigation and safety system with AR<span>Published 2026</span></li>
-          <li>Directional airflow control with sensor-based tilting<span>Published 2025</span></li>
-          <li>Electronic nose sensor unit for waste-gas monitoring<span>Design granted 2024</span></li>
-          <li>Garbage indicator<span>Published 2024</span></li>
-          <li>Blockchain health records for IoT environments<span>Published 2024</span></li>
+          <li><div>Wearable underwater navigation and safety system with AR<a href="assets/patents/underwater-navigation.pdf" target="_blank" rel="noopener" aria-label="Published application, Wearable underwater navigation and safety system with AR (PDF)">Published application</a></div><span>Published 2026</span></li>
+          <li><div>Directional airflow control with sensor-based tilting<a href="assets/patents/directional-airflow.pdf" target="_blank" rel="noopener" aria-label="Patent office record, Directional airflow control with sensor-based tilting (PDF)">Patent office record</a></div><span>Published 2025</span></li>
+          <li><div>Electronic nose sensor unit for waste-gas monitoring<a href="assets/patents/electronic-nose-design.pdf" target="_blank" rel="noopener" aria-label="Design certificate, Electronic nose sensor unit for waste-gas monitoring (PDF)">Design certificate</a></div><span>Design granted 2024</span></li>
+          <li><div>Garbage indicator<a href="assets/patents/garbage-indicator.pdf" target="_blank" rel="noopener" aria-label="Patent office record, Garbage indicator (PDF)">Patent office record</a></div><span>Published 2024</span></li>
+          <li><div>Blockchain health records for IoT environments<a href="assets/patents/blockchain-health-records.pdf" target="_blank" rel="noopener" aria-label="Application form, Blockchain health records for IoT environments (PDF)">Application form</a></div><span>Published 2024</span></li>
         </ul>
       </div>
       <div>
@@ -376,7 +377,7 @@
 </dialog>
 
 <script src="assets/recorder.js?v=adc8975a" defer></script>
-<script src="assets/systems.js?v=a603b5e1" defer></script>
+<script src="assets/systems.js?v=bae8fb6e" defer></script>
 <script src="assets/page-trace.js?v=0994c51b" defer></script>
 </body>
 </html>
