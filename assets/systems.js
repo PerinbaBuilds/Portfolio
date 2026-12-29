@@ -49,6 +49,18 @@
     io.observe(el);
   };
   const onWidth = (el, fn) => { let w = 0; new ResizeObserver(() => { if (el.clientWidth && el.clientWidth !== w) { w = el.clientWidth; fn(); } }).observe(el); };
+  // keeps the room an element needs for its longest text at this width, so nothing below it moves when the text changes
+  const reserve = (el, texts, fill = (t) => { el.textContent = t; }, back) => {
+    const fit = () => {
+      if (!el.clientWidth) return;
+      const kept = [...el.childNodes]; let tall = 0;
+      el.style.minHeight = "0";
+      texts.forEach((t) => { fill(t); tall = Math.max(tall, el.getBoundingClientRect().height); });
+      if (back) back(); else el.replaceChildren(...kept);
+      el.style.minHeight = Math.ceil(tall) + "px";
+    };
+    onWidth(el, fit); document.fonts.ready.then(fit);
+  };
 
   // the header shows the initials until the big name has scrolled under it
   if ($("me")) new IntersectionObserver((e) => $("me").classList.toggle("named", !e[0].isIntersecting), { rootMargin: "-80px 0px 0px" }).observe(document.querySelector(".hello h1"));
@@ -289,6 +301,7 @@
     requestAnimationFrame(tick);
   }
   once($("race"), () => pickDelay("drift"));
+  reserve($("delay-why"), Object.values(delays).map((d) => d.why));
 
   // ---------- EvalPipe ----------
   const erfc = (x) => {
@@ -316,7 +329,8 @@
     $("o-a").textContent = pct(a); $("o-b").textContent = pct(b); $("o-n").textContent = n.toLocaleString("en");
     const yes = p < 0.05;
     $("verdict").classList.toggle("yes", yes);
-    $("verdict").textContent = `${yes ? (b > a ? "Really better." : "Really worse.") : "Could just be luck."} (p ${p < 0.001 ? "< 0.001" : "= " + p.toFixed(3)})`;
+    $("verdict").children[0].textContent = yes ? (b > a ? "Really better." : "Really worse.") : "Could just be luck.";
+    $("verdict").children[1].textContent = `(p ${p < 0.001 ? "< 0.001" : "= " + p.toFixed(3)})`;
     const need = sa === sb ? 0 : needed(a, b);
     $("eval-note").textContent = sa === sb ? "Both models scored the same." : yes
       ? `The gap is ${(100 * Math.abs(b - a)).toFixed(1)} points. With this many questions, that is unlikely to be chance.`
@@ -324,7 +338,7 @@
     const box = $("ci"), W = box.clientWidth, L = 82, X = (v) => L + v * (W - L - 8), s = svg(W, 150, `95 percent intervals for both models, ${n} questions each`);
     const ia = wilson(sa, n), ib = wilson(sb, n), lo = Math.max(ia[0], ib[0]), hi = Math.min(ia[1], ib[1]);
     if (hi > lo) s.add("rect", { x: X(lo), y: 6, width: X(hi) - X(lo), height: 112, fill: "#f3e6df" });
-    for (let v = 0; v <= 100; v += 25) { s.add("line", { x1: X(v / 100), x2: X(v / 100), y1: 6, y2: 118, stroke: "#ddd3cd" }); s.add("text", { x: X(v / 100), y: 139, "text-anchor": v === 100 ? "end" : "middle", fill: "#5b6170" }, v + "%"); }
+    for (let v = 0; v <= 100; v += 25) { s.add("line", { x1: X(v / 100), x2: X(v / 100), y1: 6, y2: 118, stroke: "#ddd3cd" }); if (W > 330 || v % 50 === 0) s.add("text", { x: X(v / 100), y: 139, "text-anchor": v === 100 ? "end" : "middle", fill: "#5b6170" }, v + "%"); }
     [["Current", a, ia, 36, "#8b90a0"], ["New", b, ib, 88, "#171e2b"]].forEach(([name, v, [l, h], y, c]) => {
       s.add("text", { x: 0, y: y + 5, fill: "#171e2b" }, name);
       s.add("path", { d: `M${X(l)} ${y}H${X(h)}M${X(l)} ${y - 9}V${y + 9}M${X(h)} ${y - 9}V${y + 9}`, stroke: c, "stroke-width": 2, fill: "none" });
@@ -334,6 +348,7 @@
   }
   ["r-a", "r-b", "r-n"].forEach((id) => $(id).addEventListener("input", evaluate));
   onWidth($("ci"), evaluate);
+  reserve($("eval-note"), ["The gap is 90.0 points. With this many questions, that is unlikely to be chance.", "Ask each model 60,000,000 questions to have an 80% chance of proving a gap this size."]);
 
   // ---------- Semantic RAG Search ----------
   const docs = [...document.querySelectorAll("#docs i")], nodes = Object.fromEntries([...document.querySelectorAll("#graph span")].map((n) => [n.dataset.n, n]));
@@ -364,23 +379,31 @@
     };
     if (clicked) swap([log], () => log.replaceChildren(), step); else { log.replaceChildren(); step(); }
   });
+  reserve($("rag-log"), Object.values(scenarios).flatMap((steps) => steps.map((_, i) => steps.slice(Math.max(0, i - 5), i + 1))), (steps) => {
+    $("rag-log").replaceChildren(...steps.map((s) => { const li = document.createElement("li"); li.textContent = s.say; return li; }));
+  });
   $("rag").addEventListener("toggle", () => { if ($("rag").open) pickRag("retry"); });
 
   // ---------- LeadSure ----------
   const stages = [...document.querySelectorAll("#chain > div")].map((d) => ({ name: d.querySelector("b").textContent, b: [...d.querySelectorAll("button")], down: [false, false] }));
-  function chain() {
+  const liveOf = (down) => down[0] ? (down[1] ? -1 : 1) : 0;
+  const outcome = (downs) => {
     const swapped = [], dead = [];
-    stages.forEach((s) => {
-      const live = s.down[0] ? (s.down[1] ? -1 : 1) : 0;
-      s.b.forEach((b, k) => { b.classList.toggle("down", s.down[k]); b.classList.toggle("live", k === live); b.setAttribute("aria-pressed", String(s.down[k])); });
+    stages.forEach((s, i) => {
+      const live = liveOf(downs[i]);
       if (live === 1) swapped.push(`${s.name} moves to ${s.b[1].textContent}`);
       if (live < 0) dead.push(s.name);
     });
-    $("chain-note").textContent = dead.length ? `${dead.join(" and ")}: both options are down, so the agent cannot continue the call.`
+    return dead.length ? `${dead.join(" and ")}: both options are down, so the agent cannot continue the call.`
       : swapped.length ? `${swapped.join(". ")}. The call continues.` : "All primaries up. The call runs normally.";
+  };
+  function chain() {
+    stages.forEach((s) => s.b.forEach((b, k) => { b.classList.toggle("down", s.down[k]); b.classList.toggle("live", k === liveOf(s.down)); b.setAttribute("aria-pressed", String(s.down[k])); }));
+    $("chain-note").textContent = outcome(stages.map((s) => s.down));
   }
   stages.forEach((s) => s.b.forEach((b, k) => b.addEventListener("click", () => { s.down[k] = !s.down[k]; chain(); })));
   chain();
+  reserve($("chain-note"), [...Array(64)].map((_, n) => outcome([0, 1, 2].map((i) => [!!(n >> (2 * i) & 1), !!(n >> (2 * i + 1) & 1)]))));
 
   // ---------- AnomalEye ----------
   const cases = {
@@ -421,10 +444,10 @@
         hop.forEach(([a, t], i) => {
           const x1 = X(i) + r, x2 = X(i + 1) - r, mid = (X(i) + X(i + 1)) / 2;
           s.add("path", { d: `M${x1} ${y}H${x2 - 2}M${x2 - 9} ${y - 6}L${x2 - 1} ${y}L${x2 - 9} ${y + 6}`, stroke: "#b9301c", "stroke-width": 1.5, fill: "none" });
-          s.add("text", { x: mid, y: y - r - 12, "text-anchor": "middle", fill: "#171e2b", style: small ? "font-size:12px" : "" }, a);
-          s.add("text", { x: mid, y: y + r + 24, "text-anchor": "middle", fill: "#5b6170", style: small ? "font-size:12px" : "" }, t);
+          s.add("text", { x: mid, y: y - r - 12, "text-anchor": "middle", fill: "#171e2b", style: small ? "font-size:13px;letter-spacing:-.03em" : "" }, a);
+          s.add("text", { x: mid, y: y + r + 24, "text-anchor": "middle", fill: "#5b6170", style: small ? "font-size:13px;letter-spacing:-.03em" : "" }, t);
         });
-        ids.forEach((id, i) => { s.add("circle", { cx: X(i), cy: y, r, fill: "#171e2b" }); s.add("text", { x: X(i), y: y + 5, "text-anchor": "middle", fill: "#fff", style: small ? "font-size:12px" : "" }, id); });
+        ids.forEach((id, i) => { s.add("circle", { cx: X(i), cy: y, r, fill: "#171e2b" }); s.add("text", { x: X(i), y: y + 5, "text-anchor": "middle", fill: "#fff", style: small ? "font-size:13px;letter-spacing:-.03em" : "" }, id); });
       },
     },
   };
@@ -436,14 +459,17 @@
   const pickCase = picker($("asks"), (v, clicked) => {
     if (clicked) swap([$("evidence"), $("aml-note"), $("plan")], () => showCase(v)); else showCase(v);
   });
+  function planned(plan) { $("plan").replaceChildren(...plan.flatMap(([k, x]) => { const a = document.createElement("dt"), b = document.createElement("dd"); a.textContent = k; b.textContent = x; return [a, b]; })); }
   function showCase(v) {
     shown = v;
     const c = cases[v];
-    $("plan").replaceChildren(...c.plan.flatMap(([k, x]) => { const a = document.createElement("dt"), b = document.createElement("dd"); a.textContent = k; b.textContent = x; return [a, b]; }));
+    planned(c.plan);
     $("aml-note").textContent = c.note;
     evidence();
   }
   pickCase("chain");
+  reserve($("aml-note"), Object.values(cases).map((c) => c.note));
+  reserve($("plan"), Object.values(cases).map((c) => c.plan), planned);
   onWidth($("evidence"), evidence);
 
   // ---------- TradeWatch ----------
@@ -456,6 +482,7 @@
     if (clicked) swap([$("lat"), $("thr"), $("trade-why"), $("trade-prec")].filter(Boolean), numbers); else numbers();
     $("thr-bar").style.width = full ? "2.9%" : "100%";
   })("rules");
+  if ($("trade-why")) reserve($("trade-why"), ["A model of 100 decision trees also scores every trade, so each check takes longer.", "A few quick calculations per trade, so it keeps up with a busy market."]);
 
   // ---------- open problems ----------
   const problems = {
@@ -479,6 +506,10 @@
     boxes.forEach((li, i) => li.classList.toggle("gap", !p.b[i][1]));
     if (clicked) swap([$("prob-q"), $("prob-from"), ...boxes.map((li) => li.firstChild)], words); else words();
   })("agents");
+  const all = Object.values(problems);
+  reserve($("prob-q"), all.map((p) => p.q));
+  reserve($("prob-from"), all.map((p) => p.from));
+  boxes.forEach((li, i) => reserve(li.firstChild, all.map((p) => p.b[i][0])));
 
   // ---------- project index: one open at a time; the clicked row stays where it is ----------
   const systems = [...document.querySelectorAll("#systems details")], root = document.documentElement;
