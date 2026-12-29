@@ -22,17 +22,18 @@
   --serif: "freight-display-pro", "Frank Ruhl Libre", Georgia, serif;
   --sans: "Anek Latin", system-ui, sans-serif;
   --gutter: clamp(20px, 5vw, 72px);
-  --max: 1040px;
+  --max: 980px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; scroll-padding-top: 100px; -webkit-text-size-adjust: 100%; background: var(--navy); }
 /* text sizes are in rem: this one line sets the scale of all text on larger screens */
-@media (min-width: 901px) { html { font-size: 89%; } }
+@media (min-width: 901px) { html { font-size: 84%; } }
 body { margin: 0; background: var(--page); color: var(--ink); font: 400 1.125rem/1.55 var(--sans); font-variant-numeric: lining-nums; }
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
+p, dd, li { text-wrap: pretty; }
 h1, h2, h3 { text-wrap: balance; font-family: var(--serif); font-weight: 700; word-spacing: .07em; }
 h2 { font-size: clamp(2rem, 3.5vw, 3rem); line-height: 1.05; letter-spacing: -.012em; }
 h3 { font-size: 1.5625rem; line-height: 1.2; letter-spacing: -.006em; }
@@ -69,7 +70,7 @@ a:hover { text-decoration-thickness: 2px; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
 /* Introduction */
-.hello { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 344px); gap: 0 clamp(24px, 3vw, 40px); align-items: center; }
+.hello { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 288px); gap: 0 clamp(24px, 3vw, 40px); align-items: center; }
 .hello > div:first-child { padding-block: 22px; }
 .hello h1 { font-size: clamp(2.625rem, 4.4vw, 3.75rem); line-height: 1; letter-spacing: -.012em; margin-left: -.02em; }
 .niche { font-size: clamp(1.3125rem, 1.9vw, 1.5625rem); line-height: 1.28; font-weight: 500; color: var(--scallop); margin-top: 12px; text-wrap: balance; }
@@ -110,7 +111,7 @@ a:hover { text-decoration-thickness: 2px; }
 .readout { font: max(13px, 0.9688rem)/1.5 var(--mono); min-height: 3em; margin-top: 10px; color: var(--on); max-width: 100ch; }
 
 /* Everything below the detector: one background, one grid, hairlines */
-.row { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: 28px clamp(28px, 3vw, 40px); padding-block: clamp(56px, 6.6vw, 92px); }
+.row { display: grid; grid-template-columns: minmax(0, 214px) minmax(0, 1fr); gap: 28px clamp(28px, 3vw, 40px); padding-block: clamp(56px, 6.6vw, 92px); }
 .row + .row { padding-top: 0; }
 .row + .row::before { content: ""; grid-column: 1 / -1; height: 1px; background: var(--ink); margin-bottom: clamp(28px, 4.4vw, 60px); }
 .row > h2 { font-size: 1.875rem; line-height: 1.12; letter-spacing: -.008em; max-width: 9em; }
@@ -413,6 +414,17 @@ svg text { font: max(13px, 0.875rem) var(--mono); }
 @media (max-width: 385px) {
   .top nav a { font-size: max(13px, 0.875rem); }
   .niche { font-size: 1.1562rem; }
+}
+/* opening: the header trace records from left to right, the portrait follows it, and the words settle in */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @keyframes settle { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes record { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes emerge { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+  #page-trace { animation: record 1.3s cubic-bezier(.4, 0, .2, 1) backwards; }
+  .hello > div:first-child > *, .scope .panel { animation: settle .7s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .hello > div:first-child > .niche { animation-delay: .1s; } .hello > div:first-child > .bio { animation-delay: .2s; } .hello > div:first-child > .avail { animation-delay: .3s; }
+  .hello > div:first-child > .actions { animation-delay: .38s; } .hello > div:first-child > .coffee { animation-delay: .46s; } .scope .panel { animation-delay: .54s; }
+  .portrait { -webkit-mask: linear-gradient(90deg, #000 40%, transparent 60%) 0 0 / 250% 100%; mask: linear-gradient(90deg, #000 40%, transparent 60%) 0 0 / 250% 100%; animation: emerge 1.2s .15s cubic-bezier(.4, 0, .2, 1) backwards; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after, ::backdrop { transition: none !important; } }
 @media print {
