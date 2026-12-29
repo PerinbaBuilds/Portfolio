@@ -415,6 +415,7 @@ svg text { font: max(13px, 0.875rem) var(--mono); }
   .top nav a { font-size: max(13px, 0.875rem); }
   .niche { font-size: 1.1562rem; }
 }
+@media (max-width: 800px) { .top .lg { display: none; } .top .sm { display: inline; } }
 /* opening: the header trace records from left to right, the portrait follows it, and the words settle in */
 @media screen and (prefers-reduced-motion: no-preference) {
   @keyframes settle { from { opacity: 0; transform: translateY(10px); } }
