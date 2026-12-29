@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="assets/pa-logo-180.png">
 <link rel="preload" href="assets/fonts/frank-ruhl-libre.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=e0b881fc">
+<link rel="stylesheet" href="assets/style.css?v=afa2047a">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Perinba Athiban","email":"mailto:perinbaathiban@gmail.com","jobTitle":"AI engineer","address":{"@type":"PostalAddress","addressLocality":"Chennai","addressCountry":"IN"},"affiliation":{"@type":"CollegeOrUniversity","name":"Vellore Institute of Technology, Chennai"},"knowsAbout":["LLM agents","Retrieval-augmented generation","LLM evaluation","Voice agents","Anomaly detection"],"sameAs":["https://github.com/PerinbaBuilds","https://www.linkedin.com/in/perinba-athiban","https://scholar.google.com/citations?user=zQdSRO0AAAAJ"]}
 </script>
@@ -334,20 +334,20 @@
 </footer>
 
 <dialog class="book" id="book" aria-labelledby="book-h">
-  <form id="book-form">
+  <form id="book-form" novalidate>
     <header><h2 id="book-h">Book a coffee</h2><button type="button" id="book-close" aria-label="Close"></button></header>
     <fieldset class="place">
       <legend>Where</legend>
       <label><input type="radio" name="place" value="in Chennai" required><span>In Chennai</span></label>
       <label><input type="radio" name="place" value="over a call"><span>Over a call</span></label>
     </fieldset>
-    <label>Your name<input type="text" name="name" autocomplete="name" maxlength="80" required></label>
+    <label><span>Your name<em id="err-name" role="alert"></em></span><input type="text" name="name" autocomplete="name" maxlength="80" required></label>
     <label>Company or role (optional)<input type="text" name="org" autocomplete="organization" maxlength="100"></label>
     <div class="slotcard" id="when" role="group" aria-label="Day and time">
       <input type="hidden" name="date"><input type="hidden" name="time" value="17:00">
       <div class="faces">
         <button type="button" id="face-day" aria-pressed="true"><span>Day</span><b id="day-text">Pick a day</b></button>
-        <button type="button" id="face-time" aria-pressed="false"><span>Time in India</span><b id="time-text">5:00 pm</b></button>
+        <button type="button" id="face-time" aria-pressed="false"><span id="zone-text">Time in India</span><b id="time-text">5:00 pm</b></button>
       </div>
       <div class="face" id="face">
         <div id="cal">
@@ -356,17 +356,22 @@
           <div class="days" id="cal-days"></div>
         </div>
         <div id="clock" hidden>
-          <div id="dial" role="slider" tabindex="0" aria-label="Start time in India" aria-valuemin="0" aria-valuemax="23"></div>
+          <button type="button" id="zone-open"><span>Time zone</span><b id="zone-name"></b></button>
+          <div class="hours">
+            <div id="dial" role="slider" tabindex="0" aria-label="Start time" aria-valuemin="0" aria-valuemax="47"></div>
+            <div class="halves" role="group" aria-label="Morning or evening"><button type="button" id="am">AM</button><button type="button" id="pm">PM</button></div>
+          </div>
           <div class="lasts" role="radiogroup" aria-label="How long">
             <label><input type="radio" name="mins" value="30" checked><span>30 min</span></label>
             <label><input type="radio" name="mins" value="45"><span>45 min</span></label>
             <label><input type="radio" name="mins" value="60"><span>1 hour</span></label>
           </div>
         </div>
+        <div id="zones" role="group" aria-label="Time zone" hidden></div>
       </div>
-      <p id="when-note"></p>
+      <p id="when-note" role="status"></p>
     </div>
-    <label class="topic">What would you like to talk about?<textarea name="topic" rows="3" maxlength="600" required></textarea></label>
+    <label class="topic"><span>What would you like to talk about?<em id="err-topic" role="alert"></em></span><textarea name="topic" rows="3" maxlength="600" required></textarea></label>
     <div class="wide send">
       <button class="primary" value="gmail">Send with Gmail</button>
       <button value="outlook">Send with Outlook</button>
@@ -377,7 +382,7 @@
 </dialog>
 
 <script src="assets/recorder.js?v=adc8975a" defer></script>
-<script src="assets/systems.js?v=bae8fb6e" defer></script>
+<script src="assets/systems.js?v=51a3f5bb" defer></script>
 <script src="assets/page-trace.js?v=0994c51b" defer></script>
 </body>
 </html>
